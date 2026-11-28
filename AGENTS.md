@@ -82,6 +82,8 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 
 `.github/instructions/` is the source for rules about particular files and tasks. VS Code Copilot matches them to files with `applyTo`; in some session types the agent gets only a list and has to read the rule itself. `.claude/rules/` is generated from it for Claude Code (`applyTo` becomes `paths`). Edit only the sources, then run `pnpm claude-rules`. `pnpm check:instructions` checks the generated files and the paths in instruction files without changing anything; the pre-commit hook (`pnpm install-hooks`) and CI run the same checks. `github-workflow` has no `applyTo` because it applies to a task, not to files: read it directly before creating an issue or preparing a commit. `writing-style` also applies to PR text and issues, which no file pattern matches: read it directly for those.
 
+In a Claude Code session started in another repository, with this one added through `--add-dir` or `/add-dir`, Claude Code does not attach the path rules in `.claude/rules/` for files here. This file loads there only when `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` is set. Before reading or editing a file in this repository from such a session, read the matching `.github/instructions/` file directly; `.github/AGENTS.md` lists them.
+
 ## graphify
 
 graphify-out/ holds a local knowledge graph of the codebase (JavaScript and Vue files). It is git-ignored. It is a navigation aid: if it conflicts with source or tests, trust the source. graphify is optional; when it is not installed (`command -v graphify` finds nothing), skip this section.
