@@ -70,7 +70,7 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 - **Layout or navigation**: read both layouts and `routes.js` before editing.
 - **Text or labels**: check whether the string is translated before editing the template.
 - **Release or deployment**: read `CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` together.
-- **New files**: Claude Code loads a path rule when it reads a matching file, which may not happen when a task only creates files. Before creating a component, page, store or test, read `.github/instructions/frontend.instructions.md`, and for a test also `frontend-test.instructions.md`. For Cypress tests, use the `cypress-author` skill.
+- **New files**: Claude Code loads a path rule when it reads a matching file, which may not happen when a task only creates files. Before creating a component, page, store or test, read `.github/instructions/frontend.instructions.md`, and for a test also `frontend-test.instructions.md`. Before creating a script or workflow, read `tooling.instructions.md`. For Cypress tests, use the `cypress-author` skill.
 
 ## Git Workflow and Releases
 
@@ -80,4 +80,19 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 
 ## Scoped Instructions
 
-`.github/instructions/` is the source for rules about particular files and tasks. VS Code Copilot matches them to files with `applyTo`; in some session types the agent gets only a list and has to read the rule itself. `.claude/rules/` is generated from it for Claude Code (`applyTo` becomes `paths`). Edit only the sources, then run `pnpm claude-rules`. `pnpm check:instructions` checks the generated files and the paths in instruction files without changing anything; the pre-commit hook and CI run the same checks. `github-workflow` has no `applyTo` because it applies to a task, not to files: read it directly before creating an issue or preparing a commit. `writing-style` also applies to PR text and issues, which no file pattern matches: read it directly for those.
+`.github/instructions/` is the source for rules about particular files and tasks. VS Code Copilot matches them to files with `applyTo`; in some session types the agent gets only a list and has to read the rule itself. `.claude/rules/` is generated from it for Claude Code (`applyTo` becomes `paths`). Edit only the sources, then run `pnpm claude-rules`. `pnpm check:instructions` checks the generated files and the paths in instruction files without changing anything; the pre-commit hook (`pnpm install-hooks`) and CI run the same checks. `github-workflow` has no `applyTo` because it applies to a task, not to files: read it directly before creating an issue or preparing a commit. `writing-style` also applies to PR text and issues, which no file pattern matches: read it directly for those.
+
+## graphify
+
+graphify-out/ holds a local knowledge graph of the codebase (JavaScript and Vue files). It is git-ignored. It is a navigation aid: if it conflicts with source or tests, trust the source. graphify is optional; when it is not installed (`command -v graphify` finds nothing), skip this section.
+
+- When graphify-out/graph.json exists and you need to find code or learn how parts of it relate, run `graphify query "<question>"` before your first grep, search or source-file read. Then read raw files only for lines the graph or an earlier read located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts.
+- You do not need the graph when you already know which files to read, for questions about documentation, configuration, CI or AI instruction files, or to search for exact text.
+- Put these two rules in every subagent prompt that explores code.
+- Before your first graph query in a session, check that the graph is usable:
+  - If `graphify hook status` reports a hook as `not installed`, tell the user and suggest `pnpm install-hooks`. Do not install hooks yourself.
+  - If graphify-out/graph.json is missing, or older than the latest commit (compare its modification time with `git log -1 --format=%ct`), run `pnpm graphify:update` first. A stale graph usually means the hooks are missing or a background rebuild failed; mention it to the user.
+- Git hooks rebuild the graph after each commit. Run `pnpm graphify:update` yourself only when you need to query code you changed but have not committed.
+- Run `pnpm graphify:semantic` (LLM calls) only when the user asks.
+- `pnpm status` is a read-only check of graphify, the git hooks, the generated rules and branch promotion; it lists the command for each action needed.
+- For the wiki, the graph report and ambiguous node names, see "graphify" in `.github/instructions/tooling.instructions.md`.

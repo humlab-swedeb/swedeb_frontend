@@ -43,6 +43,7 @@ For detailed information about the CI/CD workflow, release process, branch strat
 - **Node.js** 18+ (20+ recommended)
 - **pnpm** 8+
 - **Backend API** - Running instance of [swedeb-api](https://github.com/humlab-swedeb/swedeb-api) or access to a deployed environment
+- **Optional:** [pre-commit](https://pre-commit.com/) and graphify (a local code graph for AI coding agents), installed as uv tools: `uv tool install pre-commit` and `uv tool install "graphifyy[all]"`. Then run `pnpm install-hooks` once. `pnpm graphify:semantic` also needs an OpenAI-compatible LLM server, set with `REPO_SCRIPTS_DEFAULT_PROVIDER_TYPE`, `REPO_SCRIPTS_DEFAULT_PROVIDER_BASE_URL`, `REPO_SCRIPTS_DEFAULT_MODEL` and `REPO_SCRIPTS_DEFAULT_PROVIDER_KEY` in the environment or in the git-ignored `.env`.
 
 ### Local Development Setup
 
@@ -122,6 +123,10 @@ pnpm cypress open # Open Cypress Test Runner (E2E tests)
 pnpm cypress run  # Run Cypress tests in headless mode
 pnpm claude-rules        # Regenerate .claude/rules/ from .github/instructions/
 pnpm check:instructions  # Check AI instruction files (read-only; needs python3)
+pnpm install-hooks       # Install the pre-commit and graphify Git hooks (one-time)
+pnpm graphify:update     # Rebuild the local code graph in graphify-out/ (needs graphify)
+pnpm graphify:semantic   # Add documents and community names to the graph (LLM calls; settings in .env)
+pnpm status              # Read-only check of graphify, Git hooks, generated rules and branches
 ```
 
 `.claude/rules/` is generated: after editing `.github/instructions/`, run `pnpm claude-rules` and commit both. The `AI Instructions Check` workflow runs `check:instructions` on every pull request.
