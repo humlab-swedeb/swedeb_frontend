@@ -11,7 +11,9 @@
     "format": "prettier --write \"**/*.{js,vue,html,md,json}\" --ignore-path .gitignore",
     "test": "vitest run",
     "dev": "quasar dev",
-    "build": "quasar build"
+    "build": "quasar build",
+    "claude-rules": "python3 scripts/dev/sync_claude_rules.py",
+    "check:instructions": "python3 scripts/dev/sync_claude_rules.py --check && python3 scripts/ci/check_instruction_references.py"
   },
   "dependencies": {
     "@quasar/extras": "^1.18.0",

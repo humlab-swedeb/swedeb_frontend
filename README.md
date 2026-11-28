@@ -120,7 +120,11 @@ pnpm format       # Format code with Prettier
 pnpm test         # Run unit tests with Vitest
 pnpm cypress open # Open Cypress Test Runner (E2E tests)
 pnpm cypress run  # Run Cypress tests in headless mode
+pnpm claude-rules        # Regenerate .claude/rules/ from .github/instructions/
+pnpm check:instructions  # Check AI instruction files (read-only; needs python3)
 ```
+
+`.claude/rules/` is generated: after editing `.github/instructions/`, run `pnpm claude-rules` and commit both. The `AI Instructions Check` workflow runs `check:instructions` on every pull request.
 
 ### Dependencies
 
