@@ -27,8 +27,8 @@ describe("getTicketPollDelayMs", () => {
     expect(getTicketPollDelayMs(20)).toBe(TICKET_POLL_INTERVAL_MS);
   });
 
-  it("allows 180 seconds of polling when Retry-After is 2 seconds", () => {
-    expect(TICKET_POLL_MAX_ATTEMPTS * 2).toBe(180);
+  it("allows 600 seconds of polling when Retry-After is 2 seconds", () => {
+    expect(TICKET_POLL_MAX_ATTEMPTS * 2).toBe(600);
   });
 });
 
