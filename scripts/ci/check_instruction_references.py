@@ -38,7 +38,10 @@ REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
 # Paths that are written as examples and are not meant to exist, listed per file.
 # An entry that no longer matches any text is reported, so this list cannot go stale.
-EXAMPLES: dict[str, set[str]] = {}
+EXAMPLES: dict[str, set[str]] = {
+    # Cypress's standard folder for component tests, named while explaining test types; this repository has none.
+    ".agents/skills/cypress-author/subskills/task.md": {"cypress/component/"},
+}
 
 INSTRUCTION_FILE = re.compile(
     r"(?:^|/)AGENTS\.md$"

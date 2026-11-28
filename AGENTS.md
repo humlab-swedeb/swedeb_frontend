@@ -26,7 +26,7 @@ Vue 3 + Quasar single-page app (riksdagsdebatter.se) for Swedish parliamentary d
 
 - **Pages** handle composition and page flow only. Reusable presentation goes in `src/components/`.
 - **Stores own data**: cross-page state, API fetches, export and download logic, and query-string building live in Pinia stores. Do not add API calls to components when a store already owns that tool's data. Reuse a store before creating a new one.
-- **Tool stores**: `metaDataStore` (metadata filters and shared query parameters), `wordTrendsDataStore`, `kwicDataStore`, `speechesDataStore`, `nGramDataStore`, `pdfDataStore`, `downloadDataStore`, `feedbackDataStore`. They are Pinia option stores (`state`, `actions`); extend that pattern.
+- **Tool stores**: `metaDataStore` (metadata filters and shared query parameters), `wordTrendsDataStore`, `kwicDataStore`, `speechesDataStore`, `nGramDataStore`, `innerNGramDataStore` (speeches table inside an n-gram result), `pdfDataStore`, `downloadDataStore`, `feedbackDataStore`. They are Pinia option stores (`state`, `actions`); extend that pattern.
 - **API**: every request goes through `src/boot/axios.js`, whose base URL is `process.env.API` (`/v1` in `quasar.config.js`). Keep that same-origin assumption, `publicPath` and the router mode (`history`) unless the task explicitly changes deployment.
 - **Backend contract**: before changing request parameters or response handling, read the matching Swedeb API endpoint. When response fields change, update the column maps, downloads, charts and tables in the owning store.
 - **Routes**: add or change routes in `src/router/routes.js`, set `meta.title` on user-facing pages, and keep the `/tools/...` structure.
@@ -46,7 +46,8 @@ Vue 3 + Quasar single-page app (riksdagsdebatter.se) for Swedish parliamentary d
 pnpm dev                 # dev server
 pnpm lint                # ESLint
 pnpm format              # Prettier (writes files)
-pnpm test                # Vitest
+pnpm test                # Vitest unit tests
+pnpm cypress run         # Cypress end-to-end tests (needs pnpm dev running)
 pnpm build               # production build
 pnpm check:instructions  # AI instruction checks (read-only)
 ```
@@ -56,9 +57,10 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 ## Validation Before Finishing
 
 - `pnpm lint` after JS or Vue changes.
-- `pnpm test` after changing a store or helper that has tests. Only `src/stores/__tests__/ticketPolling.spec.js` exists, so most UI behavior has no automated test.
+- `pnpm test` after changing a store or helper that has Vitest tests (`src/stores/__tests__/`).
+- `pnpm cypress run` after changing a page or flow covered by `cypress/e2e/` (start page, KWIC, n-gram search). It needs the app at `http://localhost:8080` (`pnpm dev`) and a reachable API.
 - `pnpm build` after route, boot, config, dependency or packaging changes.
-- CI does not run lint or tests; it only builds and releases. Check affected pages, filters and downloads by hand when no test covers them.
+- CI does not run lint, Vitest or Cypress; it only builds and releases. Check affected pages, filters and downloads by hand when no test covers them.
 - Report any backend dependency, missing validation or remaining risk in the handoff.
 
 ## Common Implementation Tasks
@@ -68,7 +70,7 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 - **Layout or navigation**: read both layouts and `routes.js` before editing.
 - **Text or labels**: check whether the string is translated before editing the template.
 - **Release or deployment**: read `CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` together.
-- **New files**: Claude Code loads a path rule when it reads a matching file, which may not happen when a task only creates files. Before creating a component, page, store or test, read `.github/instructions/frontend.instructions.md`, and for a test also `frontend-test.instructions.md`.
+- **New files**: Claude Code loads a path rule when it reads a matching file, which may not happen when a task only creates files. Before creating a component, page, store or test, read `.github/instructions/frontend.instructions.md`, and for a test also `frontend-test.instructions.md`. For Cypress tests, use the `cypress-author` skill.
 
 ## Git Workflow and Releases
 

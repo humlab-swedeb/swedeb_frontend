@@ -12,6 +12,6 @@ Read the matching file before working in its area.
 |---|---|
 | `instructions/coding-practices.instructions.md` | Any change (loaded for every file) |
 | `instructions/frontend.instructions.md` | Editing Vue, JavaScript or `quasar.config.js` |
-| `instructions/frontend-test.instructions.md` | Writing or changing Vitest tests |
+| `instructions/frontend-test.instructions.md` | Writing or changing Vitest or Cypress tests |
 | `instructions/writing-style.instructions.md` | Writing docs, comments, issue or PR text |
 | `instructions/github-workflow.instructions.md` | Creating a GitHub issue or preparing a commit |
