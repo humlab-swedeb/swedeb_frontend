@@ -11,7 +11,14 @@
     "format": "prettier --write \"**/*.{js,vue,html,md,json}\" --ignore-path .gitignore",
     "test": "vitest run",
     "dev": "quasar dev",
-    "build": "quasar build"
+    "build": "quasar build",
+    "claude-rules": "python3 scripts/dev/sync_claude_rules.py",
+    "check:instructions": "python3 scripts/dev/sync_claude_rules.py --check && python3 scripts/ci/check_instruction_references.py",
+    "install-hooks": "sh scripts/dev/install-hooks.sh",
+    "graphify:update": "GRAPHIFY_VIZ_NODE_LIMIT=0 GRAPHIFY_NO_BACKUP=1 graphify update . --force && graphify export wiki",
+    "graphify:semantic": "bash scripts/dev/semantic-graphify.sh",
+    "graphify:wiki": "graphify export wiki",
+    "status": "bash scripts/dev/status.sh"
   },
   "dependencies": {
     "@quasar/extras": "^1.18.0",

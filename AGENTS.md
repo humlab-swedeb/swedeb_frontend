@@ -1,118 +1,100 @@
-# AI Coding Agent Guide - Swedeb Frontend
+# Swedeb Frontend – Agent Guide
 
-## Project Summary
+Vue 3 + Quasar single-page app (riksdagsdebatter.se) for Swedish parliamentary debates (1867–present, SWERIK project data). It calls the Swedeb API through a same-origin `/v1` endpoint, with state in Pinia stores, HTTP through Axios and text through vue-i18n.
 
-**Swedeb Frontend** is a Vue 3 + Quasar SPA that exposes Swedish parliamentary debate data (1867–present) from the SWERIK project. It communicates with the Swedeb API via a same-origin `/v1` endpoint, backed by Pinia stores, Axios, and vue-i18n.
+> The full list of scoped instruction files is in `.github/AGENTS.md`.
 
 ## Repository Structure
 
-- `src/pages/`: route-level screens (thin, composition-focused)
-- `src/layouts/`: top-level shells (`MainLayout.vue`, `ToolsLayout.vue`)
-- `src/components/`: reusable UI pieces
-- `src/stores/`: Pinia stores — API requests, download helpers, query-string building, shared state
-- `src/router/`: route table (`routes.js`) and document-title guards
-- `src/boot/`: app bootstrapping — Axios (`boot/axios`), i18n, and analytics
-- `src/i18n/sv/index.js` and `src/i18n/en-US/index.js`: translation dictionaries
-- `src/css/`: shared theme (`app.sass`) and Quasar variable files
-- `src/assets/` and `public/`: static assets
-- `.github/workflows/` and `.github/scripts/`: build and release automation
+- `src/pages/`: route-level screens. `src/layouts/`: `MainLayout.vue` and `ToolsLayout.vue`.
+- `src/components/`: reusable UI pieces. `src/composables/`: shared composition functions.
+- `src/stores/`: Pinia stores (API requests, downloads, query-string building, shared state) and `ticketPolling.js`, the shared helper for polling ticketed downloads. Tests are in `src/stores/__tests__/`.
+- `src/router/routes.js`: route table; `src/router/index.js` sets `document.title` from `meta.title`.
+- `src/boot/`: Axios (`axios.js`), i18n, analytics, and `error-handler.js`, which only suppresses harmless ResizeObserver errors.
+- `src/i18n/sv/index.js` and `src/i18n/en-US/index.js`: translations.
+- `src/css/app.sass` and the Quasar variable files: shared theme.
+- `quasar.config.js`: build, router mode, `publicPath`, the `API` env value and the dev proxy.
+- `.github/workflows/ci-ghcr.yml`, `.github/scripts/build-assets.sh`, `.releaserc.yml`, `CI-CD.md`: release and asset packaging.
+
+## Documentation and Code
+
+- `package.json` and `quasar.config.js` decide scripts, runtime env, routing mode and build config. `CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` decide release behavior. If a document disagrees with them, follow them and report the difference.
+- `CHANGELOG.md` is release history, not guidance. `docs/archived/` is historical background only.
+- Do not use generated output in `.quasar/` or `dist/` as a source, and do not edit it.
 
 ## Architecture Rules
 
-### UI, State, and Data Boundaries
-- Pages handle composition and page flow only.
-- Reusable presentation belongs in `src/components/`.
-- Cross-page state, API fetches, export logic, and query-string building live in Pinia stores.
-- Do not scatter new API calls across components when a store already owns that tool's data.
-- Reuse existing stores before creating a new global store.
-
-### Key Stores
-- `metaDataStore` — shared source for metadata filters and query parameter construction
-- `wordTrendsDataStore` — word trends tool
-- `kwicDataStore` — KWIC tool
-- `speechesDataStore` — speeches tool
-- `nGramDataStore` — n-grams tool
-- `pdfDataStore` — PDF tool
-
-### Routing and Navigation
-- Add or change routes in `src/router/routes.js`.
-- Set `meta.title` for user-facing pages; router guards use it to set `document.title`.
-- Preserve the `/tools/...` route structure and the split between `MainLayout.vue` and `ToolsLayout.vue`.
-- Do not change `process.env.API`, `publicPath`, or router mode without understanding deployment impact.
-
-### API and Backend Contract
-- All API requests go through `src/boot/axios.js` and use `process.env.API`.
-- Preserve the same-origin `/v1` assumption from `quasar.config.js` unless the task explicitly changes deployment behavior.
-- When changing request params or response shapes, update the owning store and verify the backend contract first.
-- Prefer extending existing query construction in stores over building ad hoc request strings in components.
-- If backend response fields change, update dependent column maps, downloads, charts, and tables in the owning store.
-
-### i18n and Copy
-- All user-visible copy belongs in `src/i18n/`.
-- Update **both** `src/i18n/sv/index.js` and `src/i18n/en-US/index.js` when adding new keys.
-- Prefer `$t(...)` and existing translation keys over hard-coded strings in templates.
-
-### Styling and Assets
-- Use `src/css/app.sass` and Quasar variable files for broad theme changes.
-- Keep static assets in `public/` or `src/assets/` consistent with current usage.
-- Avoid inline styles unless the surrounding file already uses them and the change is very local.
-
-### Generated Files
-- Edit source files in `src/`, `public/`, `quasar.config.js`, and workflow/config files.
-- Do not hand-edit `.quasar/` or build artifacts under `dist/`.
-
-## Development Commands
-
-```bash
-pnpm dev       # start dev server
-pnpm lint      # ESLint + Prettier check
-pnpm format    # auto-format
-pnpm build     # production build
-```
-
-Use `pnpm`; the lockfile is `pnpm-lock.yaml`. Do not use `npm` or `yarn`.
+- **Pages** handle composition and page flow only. Reusable presentation goes in `src/components/`.
+- **Stores own data**: cross-page state, API fetches, export and download logic, and query-string building live in Pinia stores. Do not add API calls to components when a store already owns that tool's data. Reuse a store before creating a new one.
+- **Tool stores**: `metaDataStore` (metadata filters and shared query parameters), `wordTrendsDataStore`, `kwicDataStore`, `speechesDataStore`, `nGramDataStore`, `innerNGramDataStore` (speeches table inside an n-gram result), `pdfDataStore`, `downloadDataStore`, `feedbackDataStore`. They are Pinia option stores (`state`, `actions`); extend that pattern.
+- **API**: every request goes through `src/boot/axios.js`, whose base URL is `process.env.API` (`/v1` in `quasar.config.js`). Keep that same-origin assumption, `publicPath` and the router mode (`history`) unless the task explicitly changes deployment.
+- **Backend contract**: before changing request parameters or response handling, read the matching Swedeb API endpoint. When response fields change, update the column maps, downloads, charts and tables in the owning store.
+- **Routes**: add or change routes in `src/router/routes.js`, set `meta.title` on user-facing pages, and keep the `/tools/...` structure.
+- **i18n**: user-visible text belongs in `src/i18n/`. Add each new key to both `sv` and `en-US`, and use `$t(...)` instead of hard-coded strings.
+- **Styling**: broad theme changes go in `src/css/app.sass` and the Quasar variable files. Avoid inline styles unless the surrounding file already uses them.
 
 ## Code Conventions
 
-- JavaScript and Vue SFC only — do not introduce TypeScript unless the task explicitly includes it.
-- 2-space indentation, ESLint + Prettier rules enforced.
-- Prefer Quasar components already used in the repo.
-- Keep imports explicit and consistent with current aliases (`src/...`, `boot/...`).
-- Stores use Pinia option stores with `state` and `actions`; extend that pattern unless the task requires a broader refactor.
-- Keep export and download logic in the store that already owns the data.
-- Match surrounding component style; the repo mixes `script setup` components with store/action-based state.
-- Avoid large refactors while doing small UI or data fixes.
+- JavaScript and Vue single-file components only. Do not introduce TypeScript unless the task includes it.
+- 2-space indentation; follow the ESLint (`eslint.config.mjs`) and Prettier rules.
+- Prefer Quasar components already used nearby, and the existing import aliases (`src/...`, `boot/...`).
+- Match the surrounding component style; the repository mixes `<script setup>` components with store-driven state. Avoid large refactors during small fixes.
 
-## Safe Change Defaults
+## Commands
 
-- **Tool-specific behavior**: start in the owning Pinia store, then update the page or component that renders it.
-- **Filter behavior**: inspect `src/components/metaDataFilter.vue`, `src/components/toolsFilters.vue`, and `src/stores/metaDataStore.js` together.
-- **Tool pages**: start with the matching store before touching the page or table component.
-- **Shared layout or navigation**: inspect both layout files and `routes.js` before editing.
-- **Text or labels**: check whether the string is translated before editing the template.
-- **API-affecting work**: inspect the corresponding backend endpoint before changing params, URLs, or response assumptions.
-- **Release or deployment**: inspect `CI-CD.md`, `.releaserc.yml`, workflow YAML, and `.github/scripts/build-assets.sh` together.
-- Leave unrelated release history, generated files, and uncommitted user changes untouched.
+```bash
+pnpm dev                 # dev server
+pnpm lint                # ESLint
+pnpm format              # Prettier (writes files)
+pnpm test                # Vitest unit tests
+pnpm cypress run         # Cypress end-to-end tests (needs pnpm dev running)
+pnpm build               # production build
+pnpm check:instructions  # AI instruction checks (read-only)
+```
+
+Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tracked; do not update it or use `npm` or `yarn`.
 
 ## Validation Before Finishing
 
-- Run `pnpm lint` after JS or Vue edits.
-- Run `pnpm build` after route, boot, config, dependency, or packaging changes.
-- Manually sanity-check affected pages, filters, and downloads — no automated test suite exists today.
-- Confirm new i18n keys exist in both language files.
-- Call out any backend dependency, missing validation, or residual risk in the handoff.
+- `pnpm lint` after JS or Vue changes.
+- `pnpm test` after changing a store or helper that has Vitest tests (`src/stores/__tests__/`).
+- `pnpm cypress run` after changing a page or flow covered by `cypress/e2e/` (start page, KWIC, n-gram search). It needs the app at `http://localhost:8080` (`pnpm dev`) and a reachable API.
+- `pnpm build` after route, boot, config, dependency or packaging changes.
+- CI does not run lint, Vitest or Cypress; it only builds and releases. Check affected pages, filters and downloads by hand when no test covers them.
+- Report any backend dependency, missing validation or remaining risk in the handoff.
 
-## Git Workflow & Releases
+## Common Implementation Tasks
 
-- Feature PRs target `dev`; promote sequentially `dev` → `test` → `staging` → `main`.
-- Only `test`, `staging`, and `main` trigger CI/CD builds.
-- Commits use Conventional Commit format: `feat:`, `fix:`, `docs:`, `chore:`, etc.
-- Stage only files relevant to the task; never use `git add .`.
-- Include `Closes #<issue>` or `Fixes #<issue>` when the commit should close the related issue.
+- **Tool behavior**: start in the owning store, then the page or component that renders it.
+- **Filters**: read `src/components/metaDataFilter.vue`, `src/components/toolsFilters.vue` and `src/stores/metaDataStore.js` together.
+- **Layout or navigation**: read both layouts and `routes.js` before editing.
+- **Text or labels**: check whether the string is translated before editing the template.
+- **Release or deployment**: read `CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` together.
+- **New files**: Claude Code loads a path rule when it reads a matching file, which may not happen when a task only creates files. Before creating a component, page, store or test, read `.github/instructions/frontend.instructions.md`, and for a test also `frontend-test.instructions.md`. Before creating a script or workflow, read `tooling.instructions.md`. For Cypress tests, use the `cypress-author` skill.
 
-## Task-Specific Instructions
+## Git Workflow and Releases
 
-Detailed guidance lives in `.github/instructions/`:
+- Feature branches merge into `dev` through pull requests. Promotions run in order `dev` → `test` → `staging` → `main`; only `test`, `staging` and `main` trigger builds.
+- Commits use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`); semantic-release derives the version from them.
+- Before creating an issue or preparing a commit, read `.github/instructions/github-workflow.instructions.md`.
 
-- `frontend.instructions.md`: Vue, Quasar, Pinia, i18n, and frontend editing patterns
-- `github-workflow.instructions.md`: issue creation, staging discipline, and commit message rules
+## Scoped Instructions
+
+`.github/instructions/` is the source for rules about particular files and tasks. VS Code Copilot matches them to files with `applyTo`; in some session types the agent gets only a list and has to read the rule itself. `.claude/rules/` is generated from it for Claude Code (`applyTo` becomes `paths`). Edit only the sources, then run `pnpm claude-rules`. `pnpm check:instructions` checks the generated files and the paths in instruction files without changing anything; the pre-commit hook (`pnpm install-hooks`) and CI run the same checks. `github-workflow` has no `applyTo` because it applies to a task, not to files: read it directly before creating an issue or preparing a commit. `writing-style` also applies to PR text and issues, which no file pattern matches: read it directly for those.
+
+In a Claude Code session started in another repository, with this one added through `--add-dir` or `/add-dir`, Claude Code does not attach the path rules in `.claude/rules/` for files here. This file loads there only when `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` is set. Before reading or editing a file in this repository from such a session, read the matching `.github/instructions/` file directly; `.github/AGENTS.md` lists them.
+
+## graphify
+
+graphify-out/ holds a local knowledge graph of the codebase (JavaScript and Vue files). It is git-ignored. It is a navigation aid: if it conflicts with source or tests, trust the source. graphify is optional; when it is not installed (`command -v graphify` finds nothing), skip this section.
+
+- When graphify-out/graph.json exists and you need to find code or learn how parts of it relate, run `graphify query "<question>"` before your first grep, search or source-file read. Then read raw files only for lines the graph or an earlier read located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts.
+- You do not need the graph when you already know which files to read, for questions about documentation, configuration, CI or AI instruction files, or to search for exact text.
+- Put these two rules in every subagent prompt that explores code.
+- Before your first graph query in a session, check that the graph is usable:
+  - If `graphify hook status` reports a hook as `not installed`, tell the user and suggest `pnpm install-hooks`. Do not install hooks yourself.
+  - If graphify-out/graph.json is missing, or older than the latest commit (compare its modification time with `git log -1 --format=%ct`), run `pnpm graphify:update` first. A stale graph usually means the hooks are missing or a background rebuild failed; mention it to the user.
+- Git hooks rebuild the graph after each commit. Run `pnpm graphify:update` yourself only when you need to query code you changed but have not committed.
+- Run `pnpm graphify:semantic` (LLM calls) only when the user asks.
+- `pnpm status` is a read-only check of graphify, the git hooks, the generated rules and branch promotion; it lists the command for each action needed.
+- For the wiki, the graph report and ambiguous node names, see "graphify" in `.github/instructions/tooling.instructions.md`.
