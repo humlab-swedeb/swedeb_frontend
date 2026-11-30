@@ -14,11 +14,11 @@ Vue 3 + Quasar single-page app (riksdagsdebatter.se) for Swedish parliamentary d
 - `src/i18n/sv/index.js` and `src/i18n/en-US/index.js`: translations.
 - `src/css/app.sass` and the Quasar variable files: shared theme.
 - `quasar.config.js`: build, router mode, `publicPath`, the `API` env value and the dev proxy.
-- `.github/workflows/ci-ghcr.yml`, `.github/scripts/build-assets.sh`, `.releaserc.yml`, `CI-CD.md`: release and asset packaging.
+- `.github/workflows/ci-ghcr.yml`, `.github/scripts/build-assets.sh`, `.releaserc.yml`, `docs/CI-CD.md`: release and asset packaging.
 
 ## Documentation and Code
 
-- `package.json` and `quasar.config.js` decide scripts, runtime env, routing mode and build config. `CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` decide release behavior. If a document disagrees with them, follow them and report the difference.
+- `package.json` and `quasar.config.js` decide scripts, runtime env, routing mode and build config. `docs/CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` decide release behavior. If a document disagrees with them, follow them and report the difference.
 - `CHANGELOG.md` is release history, not guidance. `docs/archived/` is historical background only.
 - Do not use generated output in `.quasar/` or `dist/` as a source, and do not edit it.
 
@@ -69,7 +69,10 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 - **Filters**: read `src/components/metaDataFilter.vue`, `src/components/toolsFilters.vue` and `src/stores/metaDataStore.js` together.
 - **Layout or navigation**: read both layouts and `routes.js` before editing.
 - **Text or labels**: check whether the string is translated before editing the template.
-- **Release or deployment**: read `CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` together.
+- **README**: before editing the root `README.md`, read [the README rule](.github/instructions/readme.instructions.md).
+- **Frontend design guide**: before editing `docs/DESIGN.md`, read [the design documentation rule](.github/instructions/design.instructions.md).
+- **Release or deployment**: read `docs/CI-CD.md`, `.releaserc.yml`, the workflow and `build-assets.sh` together.
+- **Pull request review**: use the [review-pr skill](.agents/skills/review-pr/SKILL.md) to review a frontend PR and preview any comments before publication.
 - **New files**: Claude Code loads a path rule when it reads a matching file, which may not happen when a task only creates files. Before creating a component, page, store or test, read `.github/instructions/frontend.instructions.md`, and for a test also `frontend-test.instructions.md`. Before creating a script or workflow, read `tooling.instructions.md`. For Cypress tests, use the `cypress-author` skill.
 
 ## Git Workflow and Releases
