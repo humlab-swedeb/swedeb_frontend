@@ -1,8 +1,6 @@
-# Recent Improvements
+# Improvements Snapshot: April 2026
 
-Snapshot date: 2026-04-23
-
-This document summarizes the major improvements we have made recently across `swedeb-api` and `swedeb_frontend`, with related backend and frontend changes grouped together.
+This historical snapshot records changes reviewed as of 2026-04-23 across `swedeb-api` and `swedeb_frontend`. It is not a guide to current behavior. See the [frontend design guide](../DESIGN.md) and [release guide](../CI-CD.md) for current guidance.
 
 ## Executive Summary
 

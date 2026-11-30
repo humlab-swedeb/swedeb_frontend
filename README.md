@@ -24,11 +24,12 @@ This project is a modern single-page application (SPA) built with a focus on ric
 - **[Highcharts](https://www.highcharts.com/) & [ApexCharts](https://apexcharts.com/)**: Two powerful charting libraries used to create interactive and visually appealing data visualizations, such as timelines and statistical charts.
 - **[pnpm](https://pnpm.io/)**: A fast, disk space-efficient package manager for Node.js.
 
-## CI/CD and Releases
+## Documentation
 
-This project uses a fully automated CI/CD pipeline with GitHub Actions and semantic-release for versioning, changelog generation, and artifact publishing. All commits must follow the [Conventional Commits specification](https://www.conventionalcommits.org/) to enable automatic versioning.
-
-For detailed information about the CI/CD workflow, release process, branch strategy, and deployment, see **[CI-CD.md](CI-CD.md)**.
+- [Frontend design](docs/DESIGN.md): routing, shared filters, ticketed searches, and downloads.
+- [Testing guide](docs/TESTING.md): unit tests, end-to-end tests, and checks before opening a PR.
+- [Browser smoke checklist](docs/checklists/SMOKE_TEST_CHECKLIST.md): manual checks for a local or deployed build.
+- [Releases and deployment](docs/CI-CD.md): branch promotion, frontend release assets, and how the API deployment picks them up.
 
 ## Related Repositories
 
@@ -40,61 +41,27 @@ For detailed information about the CI/CD workflow, release process, branch strat
 
 ### Prerequisites
 
-- **Node.js** 18+ (20+ recommended)
-- **pnpm** 8+
-- **Backend API** - Running instance of [swedeb-api](https://github.com/humlab-swedeb/swedeb-api) or access to a deployed environment
-- **Optional:** [pre-commit](https://pre-commit.com/) and graphify (a local code graph for AI coding agents), installed as uv tools: `uv tool install pre-commit` and `uv tool install "graphifyy[all]"`. Then run `pnpm install-hooks` once. `pnpm graphify:semantic` also needs an OpenAI-compatible LLM server, set with `REPO_SCRIPTS_DEFAULT_PROVIDER_TYPE`, `REPO_SCRIPTS_DEFAULT_PROVIDER_BASE_URL`, `REPO_SCRIPTS_DEFAULT_MODEL` and `REPO_SCRIPTS_DEFAULT_PROVIDER_KEY` in the environment or in the git-ignored `.env`.
+- **A current Node.js 22.x release (at least 22.14) and pnpm 10.12.1.** This matches the Node line and pnpm version used by the API's [standalone frontend builder](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docker/standalone/Dockerfile). The [release workflow](docs/CI-CD.md#release-workflow) still pins older versions; don't use those pins for local setup.
+- **Swedeb API** reachable on `http://localhost:8000` for the default dev setup. See the [API's local debug modes](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docs/DEVELOPMENT.md#local-debug-modes) for running the backend with a separate frontend dev server or serving a locally built SPA from the API.
 
 ### Local Development Setup
 
-To set up the project for local development, follow these steps.
-
-1.  **Clone the repository:**
-
-    ```bash
-    git clone https://github.com/humlab-swedeb/swedeb_frontend.git
-    cd swedeb_frontend
-    ```
-
-2.  **Install pnpm:**
-    If you don't have pnpm, install it globally:
-
-    ```bash
-    npm install -g pnpm
-    ```
-
-3.  **Install dependencies:**
-
-    ```bash
-    pnpm install
-    ```
-
-4.  **Run the development server:**
-    This command starts the Quasar development server with hot-reloading.
-
-    ```bash
-    pnpm dev
-    ```
-
-    The application will be available at `http://localhost:9000` (or another port specified by Quasar).
-
-5.  To start dev server with proxy to Swedeb API
-
 ```bash
-export USE_API_PROXY=1 pnpm dev
+git clone https://github.com/humlab-swedeb/swedeb_frontend.git
+cd swedeb_frontend
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-### Configuration
+Open [http://localhost:8080](http://localhost:8080). With the backend running, check [http://localhost:8080/v1/metadata/start_year](http://localhost:8080/v1/metadata/start_year) through the dev proxy. It should return a year, not an HTML page or a proxy error.
 
-The frontend connects to the backend API through configuration in `quasar.config.js`. By default, the development server proxies API requests to `http://localhost:8000`.
+### API Configuration
 
-To configure a different API endpoint:
+The browser sends API requests to `/v1` on the same origin as the app. In development, [Quasar](quasar.config.js) proxies those requests to `http://localhost:8000` by default. Change the proxy target in `quasar.config.js` if you're using an API on another port or a deployed API.
 
-1. Create a `.env` file in the project root (optional)
-2. Modify the `devServer.proxy` settings in `quasar.config.js`
-3. For production builds, the API endpoint is set via the `process.env.API` variable
+To disable the proxy, run `USE_API_PROXY=0 pnpm dev`. This does not change the browser's API URL; use it only if you don't need API calls or if another server handles `/v1` on the browser's origin.
 
-See [quasar.config.js](quasar.config.js) for detailed configuration options.
+`pnpm build` writes the SPA to `dist/spa/`. The build sets the API base path to `/v1` in `quasar.config.js`; the production host must serve the API at that path and serve the SPA for direct visits to frontend routes.
 
 ### Project Structure
 
@@ -111,16 +78,22 @@ src/
 └── assets/         # Static assets (images, fonts)
 ```
 
-### Available Scripts
+### Common Commands
 
 ```bash
-pnpm dev          # Start development server with hot-reload
-pnpm build        # Build production bundle
-pnpm lint         # Lint code with ESLint
-pnpm format       # Format code with Prettier
-pnpm test         # Run unit tests with Vitest
-pnpm cypress open # Open Cypress Test Runner (E2E tests)
-pnpm cypress run  # Run Cypress tests in headless mode
+pnpm build        # Build the SPA into dist/spa/
+pnpm lint         # Run ESLint
+pnpm format       # Format files in place with Prettier
+pnpm test         # Run Vitest unit tests once
+```
+
+See the [Testing Guide](docs/TESTING.md) for Cypress setup and what to run before opening a PR.
+
+### Optional Repository Tooling
+
+Install [pre-commit](https://pre-commit.com/) and graphify (a local code graph for AI coding agents) as uv tools with `uv tool install pre-commit` and `uv tool install "graphifyy[all]"`. Then run `pnpm install-hooks` once. `pnpm graphify:semantic` also needs an OpenAI-compatible LLM server, set with `REPO_SCRIPTS_DEFAULT_PROVIDER_TYPE`, `REPO_SCRIPTS_DEFAULT_PROVIDER_BASE_URL`, `REPO_SCRIPTS_DEFAULT_MODEL` and `REPO_SCRIPTS_DEFAULT_PROVIDER_KEY` in the environment or in the git-ignored `.env`.
+
+```bash
 pnpm claude-rules        # Regenerate .claude/rules/ from .github/instructions/
 pnpm check:instructions  # Check AI instruction files (read-only; needs python3)
 pnpm install-hooks       # Install the pre-commit and graphify Git hooks (one-time)
@@ -137,73 +110,9 @@ Built with **Vue 3**, **Quasar Framework**, **Pinia** (state management), **Axio
 
 See [package.json](package.json) for the complete dependency list.
 
-## Testing
-
-This project uses **Cypress** for end-to-end (E2E) testing.
-
-### Running Tests
-
-**Interactive Mode** (recommended for development):
-
-```bash
-pnpm cypress open
-```
-
-Opens the Cypress Test Runner for running tests in a browser.
-
-**Headless Mode** (for CI/CD):
-
-```bash
-pnpm cypress run
-```
-
-Runs all tests in headless mode and outputs results to the terminal.
-
-### Test Structure
-
-```
-cypress/
-├── e2e/              # E2E test specs
-│   ├── kwic.cy.js    # KWIC tool tests
-│   ├── start.cy.js   # Landing page tests
-│   └── ...
-├── fixtures/         # Test data and fixtures
-└── support/          # Custom commands and configuration
-    ├── commands.js   # Custom Cypress commands (e.g., getByData)
-    └── e2e.js        # E2E support file
-```
-
-### What's Tested
-Tests are under development.
-Current test coverage includes:
-
-- **KWIC Tool**: Search functionality, results display, row expansion, and action buttons
-- **User Interactions**: Clicking, filtering, and data display
-- **Navigation**: Link validation and window management
-- **Downloads**: File download triggers (without actual file creation)
-
-### Writing Tests
-
-Tests follow Cypress best practices:
-
-- Use `data-test` attributes for stable element selection
-- Leverage custom commands like `cy.getByData()`
-- Stub external interactions (`window.open()`, `URL.createObjectURL()`)
-
-For detailed Cypress documentation, visit [docs.cypress.io](https://docs.cypress.io).
-
-**Note:** Unit testing with Vitest is also available via `pnpm test`. Both test suites are actively being expanded.
-
 ## Contributing
 
-To contribute to this project:
-
-1. Create a feature branch from `dev`
-2. Make your changes following the project conventions
-3. Write commit messages using [Conventional Commits](https://www.conventionalcommits.org/)
-4. Open a Pull Request to `dev`
-
-For commit message examples and detailed CI/CD workflow information, see [CI-CD.md](CI-CD.md).
+Create a feature branch from `dev` and open your PR against `dev`. Use [Conventional Commits](https://www.conventionalcommits.org/) and report which checks you ran. See the [release guide](docs/CI-CD.md#branch-promotion) for the promotion order.
 
 ## Acknowledgments
 
