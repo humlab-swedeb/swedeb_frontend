@@ -14,7 +14,11 @@ vi.mock("quasar", () => ({
 
 import { api } from "boot/axios";
 import { Notify, copyToClipboard } from "quasar";
-import { nGramDataStore, PARTIAL_POLL_MAX_FAILURES } from "../nGramDataStore";
+import {
+  nGramDataStore,
+  ngramDocumentCount,
+  PARTIAL_POLL_MAX_FAILURES,
+} from "../nGramDataStore";
 import { downloadDataStore } from "../downloadDataStore";
 
 const SOURCE_TICKET_ID = "ngram-ticket-1";
@@ -547,5 +551,61 @@ describe("nGramDataStore waiting for a ticket", () => {
     await vi.runAllTimersAsync();
     await expect(result).resolves.toBe(true);
     expect(api.get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("nGramDataStore page requests", () => {
+  const TICKET_ID = "ngram-ticket-page";
+  let store;
+
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    store = nGramDataStore();
+    store.ticketId = TICKET_ID;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+  });
+
+  it("asks for pages without speech IDs", async () => {
+    api.get.mockResolvedValue({
+      status: 200,
+      data: {
+        status: "ready",
+        items: [
+          {
+            ngram: "och det",
+            count: 325320,
+            document_count: 231411,
+            documents: [],
+          },
+        ],
+        total_hits: 1,
+        total_pages: 1,
+      },
+    });
+
+    await store.fetchNgramPage({ page: 1, rowsPerPage: 10 });
+
+    expect(api.get).toHaveBeenCalledWith(`/tools/ngrams/page/${TICKET_ID}`, {
+      params: expect.objectContaining({ include_documents: false }),
+    });
+    expect(ngramDocumentCount(store.nGrams[0])).toBe(231411);
+  });
+});
+
+describe("ngramDocumentCount", () => {
+  it("uses document_count when the API sends it", () => {
+    expect(ngramDocumentCount({ document_count: 3, documents: [] })).toBe(3);
+  });
+
+  it("falls back to the documents list from older API versions", () => {
+    expect(ngramDocumentCount({ documents: ["i-1", "i-2"] })).toBe(2);
+  });
+
+  it("is 0 when neither is present", () => {
+    expect(ngramDocumentCount({})).toBe(0);
   });
 });

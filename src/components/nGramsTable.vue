@@ -188,7 +188,6 @@
             auto-width
             class="bg-white"
             :class="props.expand ? 'bg-grey-3' : ''"
-
           >
             <q-btn
               size="sm"
@@ -198,7 +197,7 @@
               flat
               :icon="props.expand ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
             />
-          </q-td >
+          </q-td>
         </q-tr>
         <!-- If row in table is clicked, EXPAND -->
         <q-tr v-show="props.expand" class="bg-grey-1">
@@ -247,7 +246,7 @@
 import { ref, computed } from "vue";
 import loadingIcon from "src/components/loadingIcon.vue";
 import speechDataTableNgram from "src/components/speechDataTableNgram.vue";
-import { nGramDataStore } from "src/stores/nGramDataStore";
+import { nGramDataStore, ngramDocumentCount } from "src/stores/nGramDataStore";
 import { innerNGramDataStore } from "src/stores/innerNGramDataStore";
 import { downloadDataStore } from "src/stores/downloadDataStore";
 import noResults from "src/components/noResults.vue";
@@ -302,7 +301,7 @@ const rows = computed(() =>
     id: index + 1,
     ngram: entry.ngram,
     count: entry.count,
-    speeches: entry.documents.length,
+    speeches: ngramDocumentCount(entry),
   })),
 );
 
@@ -382,18 +381,17 @@ const downloadNgramSpeechesCsvGz = async () => {
 };
 
 const getNumberDocHits = (props) => {
-  return nGramStore.nGrams[props.row.id - 1].documents.length;
+  return ngramDocumentCount(nGramStore.nGrams[props.row.id - 1]);
 };
 
 const expandRow = async (props) => {
-
   if (expanded.value.includes(props.row.id)) {
-    expanded.value = []
-  }else{
-    expanded.value = [props.row.id]
+    expanded.value = [];
+  } else {
+    expanded.value = [props.row.id];
     innerLoading.value[props.row.id] = true;
     try {
-      const currentNGram = nGramStore.getCurrentNgram(props.row.id-1)
+      const currentNGram = nGramStore.getCurrentNgram(props.row.id - 1);
       await innerStore.getInnerResult(currentNGram);
       //await innerS.getInnerResult(props.row.id-1)
     } catch (error) {
