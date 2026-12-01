@@ -11,6 +11,12 @@ import {
 } from "./ticketPolling";
 
 const DEFAULT_ROWS_PER_PAGE = 10;
+
+// Number of speeches an n-gram page item occurs in. API versions without document_count send the
+// full documents list instead.
+export function ngramDocumentCount(item) {
+  return item.document_count ?? item.documents?.length ?? 0;
+}
 // Consecutive failed polls after which a running n-gram search reports an error.
 export const PARTIAL_POLL_MAX_FAILURES = 5;
 
@@ -274,6 +280,9 @@ export const nGramDataStore = defineStore("nGramDataStore", {
           page,
           page_size: rowsPerPage,
           sort_order: descending ? "desc" : "asc",
+          // The table only shows how many speeches each n-gram occurs in. Frequent n-grams occur
+          // in hundreds of thousands of speeches, so the ID lists would make a page tens of MB.
+          include_documents: false,
         };
 
         const sortField = SORT_FIELD_MAP[sortBy];
