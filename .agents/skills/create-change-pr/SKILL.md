@@ -11,7 +11,7 @@ Prepare a feature branch and open a pull request targeting `dev`. The user must 
 
 1. Read `git status --short` and identify only the files belonging to the requested change.
 2. Read the relevant diff and confirm that unrelated working-tree changes can remain untouched.
-3. Confirm the branch and repository workflow. Feature changes target `dev`; environment promotions follow `dev` → `test` → `staging` → `main` and are outside this skill.
+3. Confirm the branch and repository workflow. Feature changes target `dev`; environment promotions follow `dev` → `staging` → `main` and are outside this skill.
 4. If the branch base or separation of pending changes is unclear, stop and ask rather than moving or staging unrelated work.
 
 ## Workflow

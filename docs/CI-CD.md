@@ -4,12 +4,11 @@ The frontend workflow publishes static SPA tarballs to [GitHub Releases](https:/
 
 ## Branch Promotion
 
-Create feature branches from `dev` and open PRs against `dev`. Promote changes in order: `dev` to `test` to `staging` to `main`. Use [Conventional Commits](https://www.conventionalcommits.org/); on `main`, semantic-release uses them to decide whether to cut a release and how to bump the version. See [`.releaserc.yml`](../.releaserc.yml) for the actual rules, including exceptions for scoped commits.
+Create feature branches from `dev` and open PRs against `dev`. Promote changes in order: `dev` to `staging` to `main`. There is no `test` branch. Use [Conventional Commits](https://www.conventionalcommits.org/); on `main`, semantic-release uses them to decide whether to cut a release and how to bump the version. See [`.releaserc.yml`](../.releaserc.yml) for the actual rules, including exceptions for scoped commits.
 
 | Branch    | Release behavior                                             | GitHub release tag | Asset                       |
 | --------- | ------------------------------------------------------------ | ------------------ | --------------------------- |
 | `dev`     | Integration; no release workflow on push                     | None               | None                        |
-| `test`    | Creates or updates a rolling pre-release                     | `frontend-test`    | `frontend-test.tar.gz`      |
 | `staging` | Creates or updates a rolling pre-release                     | `frontend-staging` | `frontend-staging.tar.gz`   |
 | `main`    | Runs semantic-release; the upload step expects a new release | `v<VERSION>`       | `frontend-<VERSION>.tar.gz` |
 
@@ -17,9 +16,9 @@ When checking a rolling pre-release, use the workflow run's commit SHA. The asse
 
 ## Release Workflow
 
-[The release workflow](../.github/workflows/ci-ghcr.yml) runs on pushes to `test`, `staging`, and `main`. It can also be started manually; choose one of those three branches.
+[The release workflow](../.github/workflows/ci-ghcr.yml) runs on pushes to `staging` and `main`. Its trigger still lists `test`, a branch that no longer exists. It can also be started manually; choose `staging` or `main`.
 
-- On `test` and `staging`, the workflow calls the [asset build script](../.github/scripts/build-assets.sh) directly, then creates the pre-release or replaces its asset.
+- On `staging`, the workflow calls the [asset build script](../.github/scripts/build-assets.sh) directly, then creates the pre-release or replaces its asset.
 - On `main`, [semantic-release](../.releaserc.yml) prepares the changelog and runs the same script when the commits warrant a release. The GitHub CLI upload step reads `new_release_published` and `new_release_version`, but the checked-in `pnpm semantic-release` step does not explicitly set those outputs. Check that the upload step ran and that the expected tarball is attached; a version tag alone does not confirm publication.
 
 The script runs `pnpm build`, checks `dist/spa/`, and archives its contents. The archive has `index.html` and the compiled assets at its root.
