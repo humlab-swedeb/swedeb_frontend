@@ -77,7 +77,7 @@ Use `pnpm`; CI installs from `pnpm-lock.yaml`. A `package-lock.json` is also tra
 
 ## Git Workflow and Releases
 
-- Feature branches merge into `dev` through pull requests. Promotions run in order `dev` → `test` → `staging` → `main`; only `test`, `staging` and `main` trigger builds.
+- Feature branches merge into `dev` through pull requests. Promotions run in order `dev` → `staging` → `main`, each as a pull request from one branch into the next. There is no `test` branch. Pushes to `staging` and `main` start the release workflow; `swedeb-api` builds its image from the frontend's `staging` branch on the deploy server.
 - Commits use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`); semantic-release derives the version from them.
 - Before creating an issue or preparing a commit, read `.github/instructions/github-workflow.instructions.md`.
 
