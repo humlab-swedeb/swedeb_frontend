@@ -11,13 +11,14 @@ import {
 } from "./ticketPolling";
 
 const DEFAULT_ROWS_PER_PAGE = 10;
+// Consecutive failed polls after which a running n-gram search reports an error.
+export const PARTIAL_POLL_MAX_FAILURES = 5;
 
 // Maps q-table column field names to backend sort_by values
 const SORT_FIELD_MAP = {
   ngram: "ngram",
   count: "window_count",
 };
-
 
 export const nGramDataStore = defineStore("nGramDataStore", {
   state: () => ({
@@ -121,7 +122,7 @@ export const nGramDataStore = defineStore("nGramDataStore", {
       }
     },
 
-    getCurrentNgram(ngramIndex){
+    getCurrentNgram(ngramIndex) {
       return this.nGrams[ngramIndex].ngram;
     },
 
@@ -226,12 +227,20 @@ export const nGramDataStore = defineStore("nGramDataStore", {
             window.setTimeout(resolve, delayMs);
           });
         } catch (error) {
+          // Errors without a request are the ones thrown above (ticket failed).
+          if (!error.response && !error.request) {
+            throw error;
+          }
           if (error.response?.status === 404) {
             throw new Error(
               i18n.global.t("accessibility.ngramTicketTimeout") ||
                 "N-gram search timed out",
             );
           }
+          // Transient failure: wait before asking again instead of retrying at once.
+          await new Promise((resolve) => {
+            window.setTimeout(resolve, getTicketPollDelayMs(attempt));
+          });
         }
       }
 
@@ -248,6 +257,8 @@ export const nGramDataStore = defineStore("nGramDataStore", {
       descending = this.pagination.descending,
       silent = false,
       startPoller = true,
+      // The caller retries: rethrow errors other than 404 and 429 instead of showing them.
+      rethrowTransientErrors = false,
     } = {}) {
       if (!this.ticketId) return null;
 
@@ -285,6 +296,7 @@ export const nGramDataStore = defineStore("nGramDataStore", {
             descending,
             silent,
             startPoller,
+            rethrowTransientErrors,
           });
         }
 
@@ -327,6 +339,8 @@ export const nGramDataStore = defineStore("nGramDataStore", {
           this.errorMessage = this.errorMessage =
             i18n.global.t("accessibility.ticketExpired") || "Results expired!";
           this.resetTicketState();
+        } else if (rethrowTransientErrors) {
+          throw error;
         } else {
           this.errorMessage = this._getErrorMessage(error);
         }
@@ -341,19 +355,28 @@ export const nGramDataStore = defineStore("nGramDataStore", {
 
     async _startPartialPoller(requestId) {
       const ticketId = this.ticketId;
+      const isCurrent = () =>
+        requestId === this.requestSequence && this.ticketId === ticketId;
+      const pageOptions = () => ({
+        page: this.pagination.page,
+        rowsPerPage: this.pagination.rowsPerPage,
+        sortBy: this.pagination.sortBy,
+        descending: this.pagination.descending,
+        silent: true,
+        startPoller: false,
+        rethrowTransientErrors: true,
+      });
+      let consecutiveFailures = 0;
 
       for (let attempt = 0; attempt < TICKET_POLL_MAX_ATTEMPTS; attempt += 1) {
-        if (requestId !== this.requestSequence || this.ticketId !== ticketId) {
-          return;
-        }
-        if (this.ticketStatus !== "partial") {
+        if (!isCurrent() || this.ticketStatus !== "partial") {
           return;
         }
 
         const delayMs = getTicketPollDelayMs(attempt);
         await new Promise((resolve) => window.setTimeout(resolve, delayMs));
 
-        if (requestId !== this.requestSequence || this.ticketId !== ticketId) {
+        if (!isCurrent()) {
           return;
         }
 
@@ -364,35 +387,42 @@ export const nGramDataStore = defineStore("nGramDataStore", {
           this.shardsComplete = data.shards_complete ?? this.shardsComplete;
           this.shardsTotal = data.shards_total ?? this.shardsTotal;
 
+          // fetchNgramPage raises aggregateVersion only after the page arrives, so a failed
+          // page request is repeated on the next poll.
           if (data.aggregate_version > this.aggregateVersion) {
-            this.aggregateVersion = data.aggregate_version;
-            await this.fetchNgramPage({
-              page: this.pagination.page,
-              rowsPerPage: this.pagination.rowsPerPage,
-              sortBy: this.pagination.sortBy,
-              descending: this.pagination.descending,
-              silent: true,
-              startPoller: false,
-            });
+            await this.fetchNgramPage(pageOptions());
           }
 
-          if (data.status !== "partial") {
+          if (data.status === "ready" && this.ticketStatus !== "ready") {
+            // fetchNgramPage sets ticketStatus to "ready", which ends the loop.
+            await this.fetchNgramPage(pageOptions());
+          } else if (data.status !== "partial") {
             this.ticketStatus = data.status;
-            if (data.status === "ready") {
-              await this.fetchNgramPage({
-                page: this.pagination.page,
-                rowsPerPage: this.pagination.rowsPerPage,
-                sortBy: this.pagination.sortBy,
-                descending: this.pagination.descending,
-                silent: true,
-                startPoller: false,
-              });
-            }
             return;
           }
+          consecutiveFailures = 0;
         } catch (error) {
-          console.error("Partial poller error:", error);
-          return;
+          if (!isCurrent()) {
+            return;
+          }
+          if (error.response?.status === 404) {
+            this.errorMessage =
+              i18n.global.t("accessibility.ticketExpired") ||
+              "Results expired!";
+            this.resetTicketState();
+            return;
+          }
+          // A slow or dropped request (proxy timeout, network error, 5xx) must not stop the
+          // poller: the result keeps arriving on the server.
+          consecutiveFailures += 1;
+          console.warn(
+            `N-gram poll failed (${consecutiveFailures}/${PARTIAL_POLL_MAX_FAILURES}):`,
+            error,
+          );
+          if (consecutiveFailures >= PARTIAL_POLL_MAX_FAILURES) {
+            this.errorMessage = this._getErrorMessage(error);
+            return;
+          }
         }
       }
     },
