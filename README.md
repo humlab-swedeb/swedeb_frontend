@@ -29,7 +29,7 @@ This project is a modern single-page application (SPA) built with a focus on ric
 - [Frontend design](docs/DESIGN.md): routing, shared filters, ticketed searches, and downloads.
 - [Testing guide](docs/TESTING.md): unit tests, end-to-end tests, and checks before opening a PR.
 - [Browser smoke checklist](docs/checklists/SMOKE_TEST_CHECKLIST.md): manual checks for a local or deployed build.
-- [Releases and deployment](docs/CI-CD.md): branch promotion, frontend release assets, and how the API deployment picks them up.
+- [Releases and deployment](docs/CI-CD.md): branch promotion, frontend version tags, and how the API deployment picks them up.
 
 ## Related Repositories
 
