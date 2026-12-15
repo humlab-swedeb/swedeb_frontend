@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "boot/axios";
-import i18n from "src/i18n/sv/index.js";
+import { i18n } from "boot/i18n";
 
 export const metaDataStore = defineStore("metaDataStore", {
   state: () => ({
@@ -60,20 +60,28 @@ export const metaDataStore = defineStore("metaDataStore", {
     saveKwicFilterData(search) {
       this.filterAtSearchKWIC = { ...this.selectedWithOnlyValidSpeakers() };
       this.filterAtSearchKWIC["search"] = search;
+      this.filterAtSearchKWIC["genderFilter"] = this.genderFilter;
+      this.filterAtSearchKWIC["chamberFilter"] = this.chamberFilter;
     },
 
     saveWTFilterData(search) {
       this.filterAtSearchWT = { ...this.selectedWithOnlyValidSpeakers() };
       this.filterAtSearchWT["search"] = search;
+      this.filterAtSearchWT["genderFilter"] = this.genderFilter;
+      this.filterAtSearchWT["chamberFilter"] = this.chamberFilter;
     },
 
     saveSpeechesFilterData() {
       this.filterAtSearchSpeeches = { ...this.selectedWithOnlyValidSpeakers() };
+      this.filterAtSearchSpeeches["genderFilter"] = this.genderFilter;
+      this.filterAtSearchSpeeches["chamberFilter"] = this.chamberFilter;
     },
 
     saveNgramsFilterData(search) {
       this.filterAtSearchNgrams = { ...this.selectedWithOnlyValidSpeakers() };
       this.filterAtSearchNgrams["search"] = search;
+      this.filterAtSearchNgrams["genderFilter"] = this.genderFilter;
+      this.filterAtSearchNgrams["chamberFilter"] = this.chamberFilter;
     },
 
     setSubmitNgramsEvent() {
@@ -145,7 +153,10 @@ export const metaDataStore = defineStore("metaDataStore", {
     addPartyParam(selected_params) {
       if (this.selected.party.length > 0) {
         this.selected.party.forEach((party) =>
-          selected_params.append("party_id", this.options.party[party].party_id)
+          selected_params.append(
+            "party_id",
+            this.options.party[party].party_id,
+          ),
         );
       }
     },
@@ -154,14 +165,14 @@ export const metaDataStore = defineStore("metaDataStore", {
       if (this.selected.speakers.length > 0) {
         // Get the list of valid speaker IDs from options.speakers
         const validSpeakerIds = this.options.speakers.map(
-          (speaker) => speaker.person_id
+          (speaker) => speaker.person_id,
         );
 
         // Filter the selected speakers to include only those with valid IDs
         this.selected.speakers
           .filter((speaker) => validSpeakerIds.includes(speaker.person_id))
           .forEach((speaker) =>
-            selected_params.append("who", speaker.person_id)
+            selected_params.append("who", speaker.person_id),
           );
       }
     },
@@ -175,8 +186,8 @@ export const metaDataStore = defineStore("metaDataStore", {
         this.selected.chamber.forEach((chamber) =>
           selected_params.append(
             "chamber_abbrev",
-            this.options.chamber[chamber].chamber_abbrev.toLowerCase()
-          )
+            this.options.chamber[chamber].chamber_abbrev.toLowerCase(),
+          ),
         );
       }
     },
@@ -225,7 +236,7 @@ export const metaDataStore = defineStore("metaDataStore", {
 
     filterSelectedSpeakers(selectedSpeakers) {
       return selectedSpeakers.filter((speaker) =>
-        this.getValidSpeakerIds().includes(speaker.person_id)
+        this.getValidSpeakerIds().includes(speaker.person_id),
       );
     },
 
@@ -235,82 +246,155 @@ export const metaDataStore = defineStore("metaDataStore", {
       const selected_metadata = this.getSelectedAtSearchMetadata(tool_type);
       const selected_years_start = selected_metadata.yearRange.min;
       const selected_years_end = selected_metadata.yearRange.max;
-      const year_string = `${i18n.yearInterval}: ${selected_years_start} - ${selected_years_end}`;
+      const year_string = `${i18n.global.t("yearInterval")}: ${selected_years_start} - ${selected_years_end}`;
 
       const selected_parties = this.getMetaRow(
         selected_metadata.party,
-        `${i18n.parties}`
+        `${i18n.global.t("parties")}`,
       );
 
       const selectedValidSpeakers = this.filterSelectedSpeakers(
-        selected_metadata.speakers
+        selected_metadata.speakers,
       );
 
       const selected_speakers_as_string = selectedValidSpeakers.map((speaker) =>
-        this.getSpeakerAsString(speaker)
+        this.getSpeakerAsString(speaker),
       );
       const selected_speakers = this.getMetaRow(
         selected_speakers_as_string,
-        `${i18n.speakers}`.toLowerCase()
+        `${i18n.global.t("speakers")}`.toLowerCase(),
       );
 
       const selected_chambers_as_string = selected_metadata.chamber.map(
-        (chamber) => this.options.chamber[chamber].displayStr
+        (chamber) => this.options.chamber[chamber].displayStr,
       );
 
       const selected_genders_as_string = selected_metadata.gender.map(
-        (gender) => this.options.gender[gender].displayStr
+        (gender) => this.options.gender[gender].displayStr,
       );
 
       const selected_genders = this.getMetaRow(
         selected_genders_as_string,
-        `${i18n.gender}`.toLowerCase()
+        `${i18n.global.t("gender")}`.toLowerCase(),
       );
 
       const selected_chambers = this.getMetaRow(
         selected_chambers_as_string,
-        `${i18n.chamber}`.toLowerCase()
+        `${i18n.global.t("chamber")}`.toLowerCase(),
       );
 
       const selected_terms = this.getSearchTermsAsString(
-        selected_metadata.search
+        selected_metadata.search,
       );
-      const corpus_version = i18n.downLoadInfo.corpus_version;
-      const swerik_ref = i18n.downLoadInfo.swerik_ref;
-      const swerik_persons = i18n.downLoadInfo.swerik_persons;
-      const swedeb_ref = i18n.downLoadInfo.swedeb_ref;
+      const corpus_version = i18n.global.t("downLoadInfo.corpus_version");
+      const swerik_ref = i18n.global.t("downLoadInfo.swerik_ref");
+      const swerik_persons = i18n.global.t("downLoadInfo.swerik_persons");
+      const swedeb_ref = i18n.global.t("downLoadInfo.swedeb_ref");
 
       return `${selected_speakers}\n${selected_parties}\n${selected_genders}\n${selected_chambers}\n${year_string}\n${selected_terms}\n${corpus_version}\n${swerik_ref}\n${swerik_persons}\n${swedeb_ref}`;
     },
 
-    getSelectedParams(additional_params = {}) {
+    getSelectedFilters() {
+      const filters = {};
+      const selected = this.selected;
+      const selectedSpeakers = this.filterSelectedSpeakers(selected.speakers);
+
+      if (selected.party.length > 0) {
+        filters.party_id = selected.party.map(
+          (party) => this.options.party[party].party_id,
+        );
+      }
+
+      if (selectedSpeakers.length > 0) {
+        filters.who = selectedSpeakers.map((speaker) => speaker.person_id);
+      }
+
+      if (this.genderFilter && selected.gender.length > 0) {
+        filters.gender_id = [...selected.gender];
+      }
+
+      if (this.chamberFilter && selected.chamber.length > 0) {
+        filters.chamber_abbrev = selected.chamber.map((chamber) =>
+          this.options.chamber[chamber].chamber_abbrev.toLowerCase(),
+        );
+      }
+
+      if (selected.yearRange.min !== null) {
+        filters.from_year = selected.yearRange.min;
+      }
+
+      if (selected.yearRange.max !== null) {
+        filters.to_year = selected.yearRange.max;
+      }
+
+      return filters;
+    },
+
+    getParamsForSelection(selected, additional_params = {}) {
       const searchParams = new URLSearchParams();
 
       for (const key in additional_params) {
         searchParams.append(key, additional_params[key]);
       }
 
-      this.addPartyParam(searchParams);
-      this.addSpeakerParam(searchParams);
-      if (this.genderFilter) {
-        this.addParamArray("gender", "gender_id", searchParams);
-      }
-      if (this.chamberFilter) {
-        this.addChamberParam(searchParams);
-      }
-      //this.addParamArray("office", "office_types", searchParams);
-      //this.addParamArray("subOffice", "sub_office_types", searchParams);
-
-      const year_value = this.selected["yearRange"];
-      if (year_value.min !== null) {
-        searchParams.append("from_year", year_value.min);
+      if (selected.party.length > 0) {
+        selected.party.forEach((party) =>
+          searchParams.append("party_id", this.options.party[party].party_id),
+        );
       }
 
-      if (year_value.max !== null) {
-        searchParams.append("to_year", year_value.max);
+      const selectedSpeakers = this.filterSelectedSpeakers(selected.speakers);
+      if (selectedSpeakers.length > 0) {
+        selectedSpeakers.forEach((speaker) =>
+          searchParams.append("who", speaker.person_id),
+        );
+      }
+
+      if (selected.genderFilter) {
+        selected.gender.forEach((gender) =>
+          searchParams.append("gender_id", gender),
+        );
+      }
+
+      if (selected.chamberFilter) {
+        selected.chamber.forEach((chamber) =>
+          searchParams.append(
+            "chamber_abbrev",
+            this.options.chamber[chamber].chamber_abbrev.toLowerCase(),
+          ),
+        );
+      }
+
+      if (selected.yearRange.min !== null) {
+        searchParams.append("from_year", selected.yearRange.min);
+      }
+
+      if (selected.yearRange.max !== null) {
+        searchParams.append("to_year", selected.yearRange.max);
       }
 
       return searchParams.toString();
+    },
+
+    getSelectedParamsAtSearch(tool_type, additional_params = {}) {
+      const selected = this.getSelectedAtSearchMetadata(tool_type);
+
+      if (!selected) {
+        return this.getSelectedParams(additional_params);
+      }
+
+      return this.getParamsForSelection(selected, additional_params);
+    },
+
+    getSelectedParams(additional_params = {}) {
+      return this.getParamsForSelection(
+        {
+          ...this.selected,
+          genderFilter: this.genderFilter,
+          chamberFilter: this.chamberFilter,
+        },
+        additional_params,
+      );
     },
 
     getSelectedParamsForSpeakerList() {
@@ -354,68 +438,91 @@ export const metaDataStore = defineStore("metaDataStore", {
     },
 
     async getPartyOptions() {
-      const path = "/metadata/parties";
-      const response = await api.get(path);
+      try {
+        const path = "/metadata/parties";
+        const response = await api.get(path);
 
-      this.options.party = response.data.party_list
-        .sort((a, b) => a.party_id - b.party_id)
-        .reduce((acc, party) => {
-          party.party =
-            party.party === "Okänt" ? "Metadata saknas" : party.party; // QUICK FIX OF OKÄNT TO METADATA SAKNAS!
-          acc[party.party] = {
-            party_id: party.party_id,
-            party_abbrev: party.party_abbrev,
-            party_color: party.party_color,
-          };
-          return acc;
-        }, {});
+        this.options.party = response.data.party_list
+          .sort((a, b) => a.party_id - b.party_id)
+          .reduce((acc, party) => {
+            party.party =
+              party.party === "Okänt" ? "Metadata saknas" : party.party; // QUICK FIX OF OKÄNT TO METADATA SAKNAS!
+            acc[party.party] = {
+              party_id: party.party_id,
+              party_abbrev: party.party_abbrev,
+              party_color: party.party_color,
+            };
+            return acc;
+          }, {});
+      } catch (error) {
+        console.error("Error fetching party options:", error);
+      }
     },
 
     async getChamberOptions() {
-      const path = "/metadata/chambers";
-      const response = await api.get(path);
-      this.options.chamber = response.data.chamber_list.reduce(
-        (acc, chamber) => {
-          acc[chamber.chamber_id] = {
-            displayStr: chamber.chamber,
-            chamber_abbrev: chamber.chamber_abbrev,
-          };
-          return acc;
-        },
-        {}
-      );
-      this.selected.chamber = Object.keys(this.options.chamber);
+      try {
+        const path = "/metadata/chambers";
+        const response = await api.get(path);
+        this.options.chamber = response.data.chamber_list.reduce(
+          (acc, chamber) => {
+            acc[chamber.chamber_id] = {
+              displayStr: chamber.chamber,
+              chamber_abbrev: chamber.chamber_abbrev,
+            };
+            return acc;
+          },
+          {},
+        );
+        this.selected.chamber = Object.keys(this.options.chamber);
+      } catch (error) {
+        console.error("Error fetching chamber options:", error);
+      }
     },
 
     async getOfficeOptions() {
-      const path = "/metadata/office_types";
-      const response = await api.get(path);
-      this.options.office = response.data.office_type_list.map(
-        (office_type) => office_type.office
-      );
+      try {
+        const path = "/metadata/office_types";
+        const response = await api.get(path);
+        this.options.office = response.data.office_type_list.map(
+          (office_type) => office_type.office,
+        );
+      } catch (error) {
+        console.error("Error fetching office options:", error);
+      }
     },
     async getGenderOptions() {
-      const path = "/metadata/genders";
-      const response = await api.get(path);
-      this.options.gender = response.data.gender_list.reduce((acc, gender) => {
-        acc[gender.gender_id] = {
-          displayStr:
-            gender.gender === "Okänt" ? "Metadata saknas" : gender.gender, // QUICK FIX OF OKÄNT TO METADATA SAKNAS!
-        };
-        return acc;
-      }, {});
-      this.selected.gender = Object.keys(this.options.gender);
+      try {
+        const path = "/metadata/genders";
+        const response = await api.get(path);
+        this.options.gender = response.data.gender_list.reduce(
+          (acc, gender) => {
+            acc[gender.gender_id] = {
+              displayStr:
+                gender.gender === "Okänt" ? "Metadata saknas" : gender.gender, // QUICK FIX OF OKÄNT TO METADATA SAKNAS!
+            };
+            return acc;
+          },
+          {},
+        );
+        this.selected.gender = Object.keys(this.options.gender);
+      } catch (error) {
+        console.error("Error fetching gender options:", error);
+      }
     },
 
     async getSubOfficeOptions() {
-      const path = "/metadata/sub_office_types";
-      const response = await api.get(path);
-      const sub_offices = response.data.sub_office_type_list.map(
-        (subOffice) => subOffice.identifier
-      );
-      this.options.subOffice = sub_offices.filter(
-        (subOffice) => subOffice !== null
-      );
+      try {
+        const path = "/metadata/sub_office_types";
+        const response = await api.get(path);
+        const sub_offices = response.data.sub_office_type_list.map(
+          (subOffice) => subOffice.identifier,
+        );
+        this.options.subOffice = sub_offices.filter(
+          (subOffice) => subOffice !== null,
+        );
+      } catch (error) {
+        console.error("Error fetching sub-office options:", error);
+      }
     },
 
     async getSpeakersOptions() {

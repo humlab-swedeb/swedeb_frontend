@@ -34,3 +34,9 @@ yarn-error.log*
 
 src/boot/axios.js
 src/boot/axios.js
+
+# graphify knowledge graph: built locally (git hooks / pnpm graphify:update), never committed
+graphify-out/
+
+# Local settings, such as the LLM settings for pnpm graphify:semantic
+.env

@@ -5,5 +5,11 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.codeActionsOnSave": ["source.fixAll.eslint"],
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "vue"],
-  "workbench.colorTheme": "Solarized Light"
+  "workbench.colorTheme": "Solarized Light",
+  "files.watcherExclude": {
+    "**/graphify-out/**": true
+  },
+  "search.exclude": {
+    "**/graphify-out/**": true
+  }
 }

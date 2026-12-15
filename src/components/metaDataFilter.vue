@@ -13,6 +13,7 @@
             color="accent"
             size="sm"
             class="q-pr-sm"
+            data-test="meta-open-icon"
           />
           {{ $t("metaDataFilter") }}</q-card-section
         >
@@ -29,7 +30,6 @@
         />
       </q-card-section>
 
-      <!-- <q-slide-transition v-show="showing"> -->
       <q-slide-transition
         v-if="$route.path === '/tools/speeches' ? (showing = true) : showing"
       >
@@ -38,7 +38,7 @@
           <q-card-section class="q-px-none q-pb-none">
             <!-- PLACE METADATA FILTER COMPONENTS HERE -->
             <yearRange />
-            <dropdownSelection type="party" />
+            <dropdownSelection type="party" data-test="meta-party-filter"/>
             <!-- <q-card-section horizontal class="q-px-none"> -->
             <genderOfficeToggleCheckbox
               type="gender"
@@ -48,14 +48,7 @@
               type="chamber"
               :toggle_label="$t('toggleChamberLabel')"
             />
-            <!-- <genderOfficeCheckbox type="gender" /> -->
-            <!-- <q-card-section class="q-py-none"> -->
-            <!-- <genderOfficeCheckbox type="office" /> -->
-            <!-- </q-card-section> -->
-            <!-- </q-card-section> -->
-            <!-- Do not show sub office type as of now -->
-            <!-- <dropdownSelection type="subOffice" /> -->
-            <dropdownSelection type="speakers" />
+            <dropdownSelection type="speakers" data-test="meta-speaker-filter"/>
             <div class="column items-end">
               <q-btn
                 v-if="hasSelections"
@@ -93,9 +86,10 @@
             wtStore.wordHitsSelected.length < 1 ||
             ($route.path === '/tools/wordtrends' &&
               wtStore.wordHitsSelected.some(
-                (word) => word.includes(' ') || word.includes('*')
+                (word) => word.includes(' ') || word.includes('*'),
               ))
           "
+          data-test="search-button-wt"
         >
           <!-- tooltip to put in search words -->
           <q-tooltip
@@ -111,7 +105,7 @@
             v-if="
               $route.path === '/tools/wordtrends' &&
               wtStore.wordHitsSelected.some(
-                (word) => word.includes(' ') || word.includes('*')
+                (word) => word.includes(' ') || word.includes('*'),
               )
             "
             anchor="top middle"
@@ -121,7 +115,7 @@
             {{ $t("searchTooltipWordtrendsError") }}<br /><br />
             <code>{{
               wtStore.wordHitsSelected.filter(
-                (word) => word.includes(" ") || word.includes("*")
+                (word) => word.includes(" ") || word.includes("*"),
               )
             }}</code>
           </q-tooltip>
@@ -139,6 +133,7 @@
             kwicStore.searchText.length < 1 ||
             kwicStore.searchText.includes(',')
           "
+          data-test="search-button-kwic"
         >
           <!-- Tooltip for search for words or sentences -->
           <q-tooltip
@@ -173,6 +168,7 @@
             ngramStore.searchText.length < 1 ||
             ngramStore.searchText.includes(',')
           "
+          data-test="search-button-ngram"
         >
           <q-tooltip
             v-if="ngramStore.searchText.length < 1"
@@ -201,6 +197,7 @@
           color="accent"
           :label="$t('searchButton')"
           v-else-if="$route.path === '/tools/speeches'"
+          data-test="search-button-speeches"
         >
         </q-btn>
       </div>
@@ -221,7 +218,7 @@ import { nGramDataStore } from "src/stores/nGramDataStore";
 import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useQuasar } from "quasar";
-import { useGtag } from "vue-gtag-next";
+import { useGtagEvent } from "src/composables/useGtagEvent";
 
 const store = metaDataStore();
 const wtStore = wordTrendsDataStore();
@@ -231,25 +228,16 @@ const ngramStore = nGramDataStore();
 const showing = ref(false);
 const route = useRoute();
 const $q = useQuasar();
-const { event } = useGtag();
 
-const handleNormalizeData = (newValue) => {
-  if (route.path === "/tools/wordtrends") {
-    wtStore.normalizeResults = newValue;
-  }
-};
+const { gtagEvent } = useGtagEvent();
 
-const lemmatizeSearch = (newValue) => {
-  if (route.path === "/tools/kwic") {
-    kwicStore.lemmatizeSearch = newValue;
-  }
-};
+
 
 const handleSubmit = async () => {
   if (route.path === "/tools/kwic") {
     store.saveKwicFilterData(kwicStore.searchText);
     store.setSubmitKwicEvent();
-    event("kwic_search", {
+    gtagEvent("kwic_search", {
       event_category: "search",
       event_label: "KWIC-SÖK",
       value: 1,
@@ -258,7 +246,7 @@ const handleSubmit = async () => {
     const wordHitsString = wtStore.wordHitsSelected.join(", ");
     store.saveWTFilterData(wordHitsString);
     store.setSubmitWTEvent();
-    event("wordtrend_search", {
+    gtagEvent("wordtrend_search", {
       event_category: "search",
       event_label: "Wordtrends-SÖK",
       value: 1,
@@ -266,7 +254,7 @@ const handleSubmit = async () => {
   } else if (route.path === "/tools/speeches") {
     store.saveSpeechesFilterData();
     store.setSubmitSpeechesEvent();
-    event("speeches_search", {
+    gtagEvent("speeches_search", {
       event_category: "search",
       event_label: "Speeches-SÖK",
       value: 1,
@@ -274,7 +262,7 @@ const handleSubmit = async () => {
   } else if (route.path === "/tools/ngram") {
     store.saveNgramsFilterData();
     store.setSubmitNgramsEvent();
-    event("ngram_search", {
+    gtagEvent("ngram_search", {
       event_category: "search",
       event_label: "nGram-SÖK",
       value: 1,

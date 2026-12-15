@@ -16,20 +16,24 @@
       :label="$t('normalizeResultLabel')"
       :tooltip="$t('normalizeResultTooltip')"
       v-model="wtStore.normalizeResults"
+      data-test="wt-normalize-toggle"
     />
   </q-card-section>
   <q-card-section v-else-if="currentPath === '/tools/kwic'">
     <searchBar />
+    <kwicEstimate />
     <toggleSwitch
       class="q-mt-md"
       :label="$t('lemmaResultLabel')"
       :tooltip="$t('lemmaResultTooltip')"
       v-model="kwicStore.lemmatizeSearch"
+      data-test="kwic-lemma-toggle"
     />
     <inputNrOfWords />
   </q-card-section>
   <q-card-section v-if="currentPath === '/tools/ngram'">
     <searchBar />
+    <ngramEstimate />
     <div class="row">
       <q-item-label caption class="text-bold q-mt-lg text-grey-8 col-11">
         {{ $t("ngramSizePlaceLabel") }}
@@ -40,7 +44,7 @@
         class="q-mt-lg"
         style="margin-left: -10px"
       >
-        <q-tooltip>{{ $t("tooltipNgramSize") }}</q-tooltip>
+        <q-tooltip>{{ $t("tooltipDelimiterCountedAsTokenKWIC") }}</q-tooltip>
       </q-icon>
     </div>
     <q-card-section horizontal class="q-px-none">
@@ -62,6 +66,8 @@ import searchBarAdd from "src/components/toolsFilterData/searchBarAdd.vue";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import searchBar from "src/components/toolsFilterData/searchBar.vue";
+import kwicEstimate from "src/components/toolsFilterData/kwicEstimate.vue";
+import ngramEstimate from "src/components/toolsFilterData/ngramEstimate.vue";
 import inputNrOfWords from "src/components/toolsFilterData/inputNrOfWords.vue";
 import toggleSwitch from "src/components/toolsFilterData/toggleSwitch.vue";
 import nGramWidth from "src/components/toolsFilterData/nGramWidth.vue";

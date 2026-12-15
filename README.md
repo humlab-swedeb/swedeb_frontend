@@ -1,170 +1,125 @@
-
 # Riksdagsdebatter.se Frontend
 
-This repository contains the frontend application for [Riksdagsdebatter.se](https://riksdagsdebatter.se/), a website for searching and analyzing the debates of the Swedish Parliament.
+This repository contains the frontend application for [Riksdagsdebatter.se](https://riksdagsdebatter.se/), a website for searching and analyzing the debates of the Swedish Parliament 1867-2022.
+
+## Features
+
+- **Full-text search** across 150+ years of parliamentary debates (1867-2022)
+- **Interactive visualizations** - Word trends, speaker statistics, and temporal analysis
+- **Advanced filtering** - Filter by party, speaker, gender, office, date range, and topics
+- **KWIC concordance** - Keyword-in-context view with configurable context windows
+- **N-gram analysis** - Explore word patterns and collocations
+- **Export capabilities** - Download results to Excel/CSV formats
+- **Multilingual support** - Swedish and English interface
+- **Responsive design** - Works on desktop, tablet, and mobile devices
 
 ## Technology Stack
 
 This project is a modern single-page application (SPA) built with a focus on rich data visualization and a responsive user interface. The core technologies used are:
 
-*   **[Vue.js (v3)](https://vuejs.org/)**: A progressive JavaScript framework for building user interfaces.
-*   **[Quasar Framework (v2)](https://quasar.dev/)**: A high-performance Vue.js framework that allows us to build a responsive SPA, with a rich set of pre-built UI components.
-*   **[Pinia](https://pinia.vuejs.org/)**: The official state management library for Vue.js, used to manage application-wide state in a simple and intuitive way.
-*   **[Axios](https://axios-http.com/)**: A promise-based HTTP client used for all communication with the backend API to fetch debate data and metadata.
-*   **[Highcharts](https://www.highcharts.com/) & [ApexCharts](https://apexcharts.com/)**: Two powerful charting libraries used to create interactive and visually appealing data visualizations, such as timelines and statistical charts.
-*   **[pnpm](https://pnpm.io/)**: A fast, disk space-efficient package manager for Node.js.
+- **[Vue.js (v3)](https://vuejs.org/)**: A progressive JavaScript framework for building user interfaces.
+- **[Quasar Framework (v2)](https://quasar.dev/)**: A high-performance Vue.js framework that allows us to build a responsive SPA, with a rich set of pre-built UI components.
+- **[Pinia](https://pinia.vuejs.org/)**: The official state management library for Vue.js, used to manage application-wide state in a simple and intuitive way.
+- **[Axios](https://axios-http.com/)**: A promise-based HTTP client used for all communication with the backend API to fetch debate data and metadata.
+- **[Highcharts](https://www.highcharts.com/) & [ApexCharts](https://apexcharts.com/)**: Two powerful charting libraries used to create interactive and visually appealing data visualizations, such as timelines and statistical charts.
+- **[pnpm](https://pnpm.io/)**: A fast, disk space-efficient package manager for Node.js.
 
-## Automated Release and Deployment
+## Documentation
 
-This project uses a sophisticated, fully automated CI/CD pipeline built with GitHub Actions and `semantic-release`. This process handles versioning, changelog generation, and publishing of release artifacts without any manual intervention.
+- [Frontend design](docs/DESIGN.md): routing, shared filters, ticketed searches, and downloads.
+- [Testing guide](docs/TESTING.md): unit tests, end-to-end tests, and checks before opening a PR.
+- [Browser smoke checklist](docs/checklists/SMOKE_TEST_CHECKLIST.md): manual checks for a local or deployed build.
+- [Releases and deployment](docs/CI-CD.md): branch promotion, frontend release assets, and how the API deployment picks them up.
 
-### How It Works
+## Related Repositories
 
-The entire release process is triggered automatically whenever code is pushed to the `main` branch. Here is a step-by-step breakdown of the automated workflow:
-
-1.  **Commit Convention Enforcement:** The process relies on the **[Conventional Commits specification](https://www.conventionalcommits.org/)**. Every commit message must follow a specific format (e.g., `feat: ...`, `fix: ...`, `docs: ...`). This is the cornerstone of the automation, as it allows `semantic-release` to understand the impact of every change.
-
-2.  **Workflow Trigger:** A push to the `main` branch automatically triggers the `Release` workflow defined in `.github/workflows/release.yml`.
-
-3.  **Version Calculation:** The workflow uses `semantic-release` to analyze all commits since the last release. Based on the commit types (`feat` triggers a minor release, `fix` a patch, `BREAKING CHANGE` a major), it automatically determines the next semantic version number (e.g., `v1.2.3`).
-
-4.  **Build and Package:** Once a new version is determined, the workflow executes the following steps:
-    *   It builds the production-ready frontend application using `pnpm build`.
-    *   The compiled static assets (from the `dist/spa` directory) are bundled into a compressed tarball (`.tar.gz`) named `frontend-v1.2.3.tar.gz`.
-
-5.  **GitHub Release Creation:**
-    *   `semantic-release` automatically creates a new **GitHub Release** corresponding to the new version tag.
-    *   It generates a detailed **changelog** from the commit messages and adds it to the release notes.
-    *   The `frontend-v1.2.3.tar.gz` artifact is uploaded to this GitHub Release, making the built assets available for download.
-
-6.  **Docker Image Publishing:**
-    *   A minimal Docker image is built using `FROM scratch`. This image contains only the compiled static frontend assets.
-    *   This image is tagged with the new version (e.g., `v1.2.3`, `v1.2`, `v1`, and `latest`) and pushed to the **GitHub Container Registry (GHCR)**. This image is used by downstream services (like the backend API) to serve the frontend.
-
-7.  **Git Tagging and Commit:**
-    *   The `CHANGELOG.md` file in the repository is automatically updated.
-    *   `semantic-release` commits the updated `CHANGELOG.md` and `package.json` files and pushes a new version tag (e.g., `v1.2.3`) to the `main` branch. This final commit is marked with `[skip ci]` to prevent the workflow from triggering itself in a loop.
-
-### How to Contribute and Trigger a Release
-
-To work with this automated system, you only need to focus on writing good code and even better commit messages.
-
-1.  **Create a feature branch:**
-    ```bash
-    git checkout -b my-new-feature
-    ```
-
-2.  **Make your changes.**
-
-3.  **Commit your work using the Conventional Commits specification.** This is the most important step.
-
-    *   For a new feature that should result in a **minor** version bump (e.g., 1.2.0 -> 1.3.0):
-        ```bash
-        git commit -m "feat: add user profile page"
-        ```
-
-    *   For a bug fix that should result in a **patch** version bump (e.g., 1.2.0 -> 1.2.1):
-        ```bash
-        git commit -m "fix: correct alignment of login button"
-        ```
-        
-    *   For documentation, CI, or refactoring changes that should **not** trigger a release:
-        ```bash
-        git commit -m "docs: update contribution guidelines"
-        git commit -m "refactor: simplify component logic"
-        ```
-
-    *   For a change that introduces a **breaking change** and should result in a **major** version bump (e.g., 1.2.0 -> 2.0.0):
-        ```bash
-        git commit -m "feat: redesign navigation system
-        
-        BREAKING CHANGE: The main navigation component has been replaced. Old component 'TopNav' is removed in favor of 'SideNav'."
-        ```
-
-4.  **Push your branch and open a Pull Request** to `main`.
-
-5.  Once your Pull Request is reviewed and **merged into `main`**, the automated release process will begin. You can monitor its progress in the "Actions" tab of the repository.
-
----
+- **[Swedeb API](https://github.com/humlab-swedeb/swedeb-api)** - Backend API built with FastAPI and Corpus Workbench (CWB)
+- **[Sample Data](https://github.com/humlab-swedeb/sample-data)** - Test data and corpus samples for development
+- **[pyriksprot](https://github.com/welfare-state-analytics/pyriksprot)** - Python tools for processing parliamentary data
 
 ## Getting Started
 
+### Prerequisites
+
+- **A current Node.js 22.x release (at least 22.14) and pnpm 10.12.1.** This matches the Node line and pnpm version used by the API's [standalone frontend builder](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docker/standalone/Dockerfile).
+- **Swedeb API** reachable on `http://localhost:8000` for the default dev setup. See the [API's local debug modes](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docs/DEVELOPMENT.md#local-debug-modes) for running the backend with a separate frontend dev server or serving a locally built SPA from the API.
+
 ### Local Development Setup
 
-To set up the project for local development, follow these steps.
+```bash
+git clone https://github.com/humlab-swedeb/swedeb_frontend.git
+cd swedeb_frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/humlab-swedeb/swedeb_frontend.git
-    cd swedeb_frontend
-    ```
+Open [http://localhost:8080](http://localhost:8080). With the backend running, check [http://localhost:8080/v1/metadata/start_year](http://localhost:8080/v1/metadata/start_year) through the dev proxy. It should return a year, not an HTML page or a proxy error.
 
-2.  **Install pnpm:**
-    If you don't have pnpm, install it globally:
-    ```bash
-    npm install -g pnpm
-    ```
+### API Configuration
 
-3.  **Install dependencies:**
-    ```bash
-    pnpm install
-    ```
+The browser sends API requests to `/v1` on the same origin as the app. In development, [Quasar](quasar.config.js) proxies those requests to `http://localhost:8000` by default. Change the proxy target in `quasar.config.js` if you're using an API on another port or a deployed API.
 
-4.  **Run the development server:**
-    This command starts the Quasar development server with hot-reloading.
-    ```bash
-    pnpm dev
-    ```
-    The application will be available at `http://localhost:9000` (or another port specified by Quasar).
+To disable the proxy, run `USE_API_PROXY=0 pnpm dev`. This does not change the browser's API URL; use it only if you don't need API calls or if another server handles `/v1` on the browser's origin.
 
-### Key Scripts and Dependencies
+`pnpm build` writes the SPA to `dist/spa/`. The build sets the API base path to `/v1` in `quasar.config.js`; the production host must serve the API at that path and serve the SPA for direct visits to frontend routes.
 
-The `package.json` file defines the core scripts and dependencies for this project.
+### Project Structure
 
-#### Main Scripts
-*   `pnpm dev`: Starts the local development server.
-*   `pnpm build`: Compiles and bundles the application for production.
-*   `pnpm lint`: Lints all `.js` and `.vue` files using ESLint to check for code quality issues.
-*   `pnpm format`: Formats the entire codebase using Prettier to ensure consistent code style.
+```
+src/
+├── pages/          # Route-level screen components
+├── layouts/        # Top-level page layouts (MainLayout, ToolsLayout)
+├── components/     # Reusable UI components
+├── stores/         # Pinia state management stores
+├── router/         # Vue Router configuration
+├── i18n/           # Translation files (Swedish/English)
+├── boot/           # App initialization (axios, i18n, analytics)
+├── css/            # Global styles and theme customization
+└── assets/         # Static assets (images, fonts)
+```
 
-#### Key Production Dependencies (`dependencies`)
-*   `quasar`: The core Quasar framework.
-*   `vue`: The core Vue.js library.
-*   `axios`: For making API requests to the backend.
-*   `pinia`: For application state management.
-*   `highcharts`, `apexcharts`: For data visualization.
-*   `exceljs`, `jszip`: For exporting data to formats like Excel.
-*   `vue-i18n`: For internationalization (handling multiple languages).
-*   `vue-router`: For handling client-side routing.
+### Common Commands
 
-#### Key Development Dependencies (`devDependencies`)
-*   `@quasar/app-webpack`: The Quasar App CLI with Webpack, which manages the build process.
-*   `eslint`, `prettier`: Tooling for code linting and formatting.
-*   `semantic-release` and its plugins (`@semantic-release/*`): The suite of tools that power our entire automated release process.
+```bash
+pnpm build        # Build the SPA into dist/spa/
+pnpm lint         # Run ESLint
+pnpm format       # Format files in place with Prettier
+pnpm test         # Run Vitest unit tests once
+```
 
-### Local CI/CD Workflow Testing with `act`
+See the [Testing Guide](docs/TESTING.md) for Cypress setup and what to run before opening a PR.
 
-Developers **do not** need to create any special tokens for the normal contribution process. The automated workflow on GitHub uses a built-in `GITHUB_TOKEN` provided by the Actions runner.
+### Optional Repository Tooling
 
-However, if you need to **test the CI/CD workflow locally** before pushing changes to it, you can use a tool called [**act**](https://github.com/nektos/act). Because `act` runs on your local machine, it needs a **GitHub Personal Access Token (PAT)** to interact with the GitHub API to download actions and avoid rate limiting.
+Install [pre-commit](https://pre-commit.com/) and graphify (a local code graph for AI coding agents) as uv tools with `uv tool install pre-commit` and `uv tool install "graphifyy[all]"`. Then run `pnpm install-hooks` once. `pnpm graphify:semantic` also needs an OpenAI-compatible LLM server, set with `REPO_SCRIPTS_DEFAULT_PROVIDER_TYPE`, `REPO_SCRIPTS_DEFAULT_PROVIDER_BASE_URL`, `REPO_SCRIPTS_DEFAULT_MODEL` and `REPO_SCRIPTS_DEFAULT_PROVIDER_KEY` in the environment or in the git-ignored `.env`.
 
-#### Setting up `act` for Local Testing
+```bash
+pnpm claude-rules        # Regenerate .claude/rules/ from .github/instructions/
+pnpm check:instructions  # Check AI instruction files (read-only; needs python3)
+pnpm install-hooks       # Install the pre-commit and graphify Git hooks (one-time)
+pnpm graphify:update     # Rebuild the local code graph in graphify-out/ (needs graphify)
+pnpm graphify:semantic   # Add documents and community names to the graph (LLM calls; settings in .env)
+pnpm status              # Read-only check of graphify, Git hooks, generated rules and branches
+```
 
-1.  **Install `act`:** Follow the [official installation instructions](https://github.com/nektos/act#installation).
+`.claude/rules/` is generated: after editing `.github/instructions/`, run `pnpm claude-rules` and commit both. The `AI Instructions Check` workflow runs `check:instructions` on every pull request.
 
-2.  **Create a Personal Access Token (PAT):**
-    *   Go to your GitHub Settings -> [Developer settings](https://github.com/settings/developers) -> Personal access tokens -> **Tokens (classic)**.
-    *   Generate a new token.
-    *   Give it a descriptive name (e.g., `act-local-runner`).
-    *   Grant it the **`repo`**, **`workflow`**, and **`write:packages`** scopes. The `write:packages` scope is required for the step that pushes a Docker image to GHCR.
-    *   Copy the generated token (`ghp_...`). For convenience, you can save it to a file, for example `~/.ghcr_token`.
+### Dependencies
 
-3.  **Run the Release Workflow Locally:**
-    You can now simulate the `release` job from our workflow. Use the `-j` flag to specify the job ID and the `-s` flag to provide your PAT as a secret.
+Built with **Vue 3**, **Quasar Framework**, **Pinia** (state management), **Axios** (API client), and charting libraries (**Highcharts**, **ApexCharts**). Uses **pnpm** for package management and **semantic-release** for automated versioning.
 
-    ```bash
-    act -j release -s GITHUB_TOKEN="$(cat ~/.ghcr_token)"
-    ```
+See [package.json](package.json) for the complete dependency list.
 
-    *   `act` will run the job in a Docker container on your machine, mimicking the GitHub Actions environment.
-    *   **Note:** By default, `act` runs in "dry-run" mode, meaning `semantic-release` will not actually publish anything. This is safe for testing.
+## Contributing
+
+Create a feature branch from `dev` and open your PR against `dev`. Use [Conventional Commits](https://www.conventionalcommits.org/) and report which checks you ran. See the [release guide](docs/CI-CD.md#branch-promotion) for the promotion order.
+
+## Acknowledgments
+
+This project is built on data from the [SWERIK project](https://github.com/swerik-project) (Swedish Parliamentary Records in the Digital Age), which provides digitized and structured parliamentary data spanning over 150 years.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Humlab, Umeå University

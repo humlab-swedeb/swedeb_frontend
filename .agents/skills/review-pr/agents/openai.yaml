@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Swedeb Frontend PR"
+  short_description: "Review frontend changes and preview inline feedback"
+  default_prompt: "Review a Swedeb Frontend pull request. Preview findings and publish only with explicit approval."

@@ -3,11 +3,29 @@
     <q-item-label class="text-h6 q-pb-sm q-pt-none">{{
       $t("wordTrendsIntroTitle")
     }}</q-item-label>
-    <div class="word-trends-intro lineHeight" v-html="formattedIntro"></div>
+    <i18n-t
+      keypath="wordTrendsIntro"
+      tag="div"
+      class="word-trends-intro lineHeight"
+      scope="global"
+    >
+      <template #filterText>
+        <b>"{{ $t("filterOnMetadata") }}"</b>
+      </template>
+      <template #searchExample5>
+        <code>{{ $t("searchExample5") }}</code>
+      </template>
+      <template #searchExample3>
+        <code>{{ $t("searchExample3") }}</code>
+      </template>
+      <template #searchExample4>
+        <code>{{ $t("searchExample4") }}</code>
+      </template>
+    </i18n-t>
   </q-card>
 
   <div v-show="showData">
-    <ShowData :filterSelections="'WordTrends'"/>
+    <ShowData :filterSelections="'WordTrends'" />
     <br />
   </div>
   <q-tabs
@@ -18,39 +36,46 @@
     align="justify"
     class="q-mt-lg"
   >
-    <q-tab name="diagram" icon="show_chart" label="Trendlinje" />
-    <q-tab name="table" icon="table_view" label="Tabell" />
-    <q-tab name="speech" icon="groups" label="Anföranden" />
+<q-tab name="diagram" icon="show_chart" label="Trendlinje" data-test="wt-line-tab" />
+<q-tab name="table" icon="table_view" label="Tabell" data-test="wt-table-tab" />
+<q-tab name="speech" icon="groups" label="Anföranden" data-test="wt-speech-tab" />
   </q-tabs>
 
   <q-tab-panels v-model="tabs" class="background">
     <q-tab-panel name="diagram">
       <div class="q-py-md text-grey-8">
-        {{ $t("wordtrendsResult1") }} <b>{{ $t("wordtrendsResultLine") }}</b>
-        {{ $t("wordtrendsResult2") }}
+        <i18n-t keypath="wordtrendsResultInfo" tag="span" scope="global">
+          <template #resultType>
+            <b>{{ $t("wordtrendsResultLine") }}</b>
+          </template>
+        </i18n-t>
       </div>
-      <loadingIcon v-if="loading" size="100" />
-      <lineChart v-else-if="showDataTable" />
+      <loadingIcon v-if="loadingChart" size="100" />
+      <lineChart v-else-if="showDataTable"/>
     </q-tab-panel>
     <q-tab-panel name="table">
       <div class="q-py-md text-grey-8">
-        {{ $t("wordtrendsResult1") }} <b>{{ $t("wordtrendsResultTable") }}</b>
-        {{ $t("wordtrendsResult2") }}
+        <i18n-t keypath="wordtrendsResultInfo" tag="span" scope="global">
+          <template #resultType>
+            <b>{{ $t("wordtrendsResultTable") }}</b>
+          </template>
+        </i18n-t>
       </div>
-      <loadingIcon v-if="loading" size="100" />
+      <loadingIcon v-if="loadingChart" size="100" />
       <div v-else-if="showDataTable">
         <wordTrendsCountTable />
       </div>
     </q-tab-panel>
     <q-tab-panel name="speech">
       <div class="q-py-md text-grey-8">
-        {{ $t("wordtrendsResult3") }} <b>{{ $t("wordtrendsResultSpeech") }}</b>
-        {{ $t("wordtrendsResult4") }}
+        <i18n-t keypath="wordtrendsResultSpeechInfo" tag="span" scope="global">
+          <template #resultType>
+            <b>{{ $t("wordtrendsResultSpeech") }}</b>
+          </template>
+        </i18n-t>
       </div>
-      <loadingIcon v-if="loading" size="100" />
-      <div v-else v-show="showData">
-        <speechDataTable type="wordTrends" />
-      </div>
+      <loadingIcon v-if="loadingSpeeches" size="100" />
+      <wordTrendsSpeechTable v-else />
     </q-tab-panel>
   </q-tab-panels>
 </template>
@@ -58,24 +83,22 @@
 import ShowData from "src/components/ShowData.vue";
 import lineChart from "src/components/lineChart.vue";
 import wordTrendsCountTable from "src/components/wordTrendsCountTable.vue";
-import speechDataTable from "src/components/speechDataTable.vue";
+import wordTrendsSpeechTable from "src/components/wordTrendsSpeechTable.vue";
 import loadingIcon from "src/components/loadingIcon.vue";
 import { metaDataStore } from "src/stores/metaDataStore.js";
 import { wordTrendsDataStore } from "src/stores/wordTrendsDataStore";
-import { ref, watchEffect, onMounted } from "vue";
-import i18n from "src/i18n/sv";
+import { ref, watch, onMounted } from "vue";
 
 const store = metaDataStore();
 const wtStore = wordTrendsDataStore();
-const formattedIntro = i18n.wordTrendsIntro;
 
 const showData = ref(false);
 const dataLoaded = ref(false);
-const loading = ref(false);
+const loadingChart = ref(false);
+const loadingSpeeches = ref(false);
 const showDataTable = ref(false);
 const dataLoadedTable = ref(false);
 const tabs = ref("diagram");
-
 
 onMounted(() => {
   if (wtStore.wordTrends && wtStore.wordTrends.length > 0) {
@@ -88,24 +111,60 @@ onMounted(() => {
   }
 });
 
+watch(
+  () => store.submitEventWT,
+  async (submitRequested) => {
+    if (!submitRequested) {
+      return;
+    }
 
-watchEffect(async () => {
-  if (store.submitEventWT) {
-    loading.value = true;
+    loadingChart.value = true;
+    loadingSpeeches.value = true;
     showData.value = false;
     showDataTable.value = false;
-    const textString = wtStore.generateStringOfSelected();
-    await wtStore.getWordTrendsResult(textString);
-    showDataTable.value = true;
-    dataLoadedTable.value = true;
-    await wtStore.getWordTrendsSpeeches(textString);
-    showData.value = true;
-    dataLoaded.value = true;
-    loading.value = false;
-    store.cancelSubmitWTEvent();
 
-  }
-});
+    const textString = wtStore.generateStringOfSelected().trim();
+
+    if (!textString) {
+      loadingChart.value = false;
+      loadingSpeeches.value = false;
+      store.cancelSubmitWTEvent();
+      return;
+    }
+
+    const trendsPromise = wtStore.getWordTrendsResult(textString);
+    const speechesPromise = wtStore.getWordTrendsSpeechesTicket(textString);
+
+    showData.value = true;
+
+    trendsPromise
+      .then(() => {
+        showDataTable.value = true;
+        dataLoadedTable.value = true;
+        loadingChart.value = false;
+      })
+      .catch((error) => {
+        console.error("Error loading trends:", error);
+        loadingChart.value = false;
+      });
+
+    speechesPromise
+      .then(() => {
+        dataLoaded.value = true;
+        loadingSpeeches.value = false;
+      })
+      .catch((error) => {
+        console.error("Error loading speeches:", error);
+        loadingSpeeches.value = false;
+      });
+
+    try {
+      await Promise.all([trendsPromise, speechesPromise]);
+    } finally {
+      store.cancelSubmitWTEvent();
+    }
+  },
+);
 </script>
 
 <style scoped></style>

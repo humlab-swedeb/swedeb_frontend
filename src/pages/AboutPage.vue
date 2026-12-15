@@ -6,9 +6,18 @@
       :class="$q.screen.lt.sm ? '' : 'text-align'"
     >
       {{ $t("aboutPageIntroText") }}
-      <a :href="$t('links.swedebGithub')" class="link-deco text-accent text-bold">
-        here
+      <a :href="$t('links.huminfra')" class="link-deco text-accent text-bold">
+        Huminfra
       </a>
+      {{ $t("aboutPageIntroText1") }}
+      <a :href="$t('links.swedebGithub')" class="link-deco text-accent text-bold">
+        här.
+      </a>
+      {{ $t("aboutPageIntroText2") }}
+      <a :href="$t('links.dhnb')" class="link-deco text-accent text-bold">
+        Riksdagsdebatter.se – An Interface to Explore Swedish Parliamentary Debates Since 1867.
+      </a>
+
     </q-card-section>
     <q-card-section class="col-12 items-center column q-my-lg">
       <q-card
@@ -66,11 +75,12 @@
 
 <script setup>
 import peopleCard from "src/components/peopleCard.vue";
-import i18n from "src/i18n/sv";
+import { useI18n } from "vue-i18n";
+const { tm } = useI18n({ useScope: 'global' });
 
-const peopleDev = i18n.peopleDevelopment;
-const peopleRef = i18n.peopleReference;
-const financiers = i18n.financiers;
+const peopleDev = tm('peopleDevelopment');
+const peopleRef = tm('peopleReference');
+const financiers = tm('financiers');
 </script>
 
 <style lang="scss" scoped>

@@ -1,15 +1,20 @@
 <template>
   <template v-if="wtStore.wordTrends && wtStore.wordTrends.length > 0">
-    <item-label class="text-caption">
+    <q-item-label class="text-caption">
       Klicka på "Totalt" i legenden för att endast visa totalsumman av alla ord.
-    </item-label>
+    </q-item-label>
     <div class="row justify-center q-mt-lg">
-      <div ref="chartContainer" id="chartContainer" class="fit"></div>
+      <div
+        ref="chartContainer"
+        id="chartContainer"
+        class="fit"
+        data-test="line-chart"
+      ></div>
     </div>
   </template>
   <template v-else>
     <!-- Show a message when there's no data -->
-    <noResults />
+    <NoResults />
   </template>
 </template>
 
@@ -17,17 +22,15 @@
 import { wordTrendsDataStore } from "src/stores/wordTrendsDataStore";
 import { reactive, watchEffect, ref } from "vue";
 import { useQuasar } from "quasar";
-import noResults from "src/components/noResults.vue";
+import NoResults from "src/components/noResults.vue";
 import Highcharts from "highcharts";
-import annotations from "highcharts/modules/annotations";
-annotations(Highcharts);
-import exporting from "highcharts/modules/exporting";
-exporting(Highcharts);
-import offlineExporting from "highcharts/modules/offline-exporting";
-offlineExporting(Highcharts);
+import JSZip from "jszip";
+// Highcharts 12+ modules auto-register when imported
+import "highcharts/modules/annotations";
+import "highcharts/modules/exporting";
+import "highcharts/modules/offline-exporting";
+import "highcharts/modules/accessibility";
 import { metaDataStore } from "src/stores/metaDataStore.js";
-import accessibility from "highcharts/modules/accessibility";
-accessibility(Highcharts);
 
 const metaStore = metaDataStore();
 
@@ -39,6 +42,9 @@ let categories = [];
 const chartOptions = reactive({
   chart: {
     type: "line",
+    animation: false /* {
+      duration: 300  // Fast animation (300ms instead of default 1000ms)
+    },*/,
     style: {
       fontFamily: '"Open Sans", sans-serif',
     },
@@ -125,19 +131,12 @@ const chartOptions = reactive({
   plotOptions: {
     line: {
       lineWidth: 3,
+      animation: false /* {
+        duration: 300  // Fast line drawing animation
+      } */,
     },
   },
   colors: [
-    /*     "#a6cee3",
-    "#1f78b4",
-    "#b2df8a",
-    "#33a02c",
-    "#fb9a99",
-    "#e31a1c",
-    "#fdbf6f",
-    "#ff7f00",
-    "#cab2d6",
-    "#6a3d9a", */
     "#332288",
     "#88CCEE",
     "#44AA99",
@@ -188,27 +187,7 @@ const chartOptions = reactive({
   credits: {
     enabled: false,
   },
-  /* annotations: [
-    {
-      draggable: false,
-      labelOptions: {
-        x: 0,
-        y: 0,
-      },
-      labels: [
-        {
-          point: {
-            x: 1,
-            y: 0,
-            xAxis: 0,
-            yAxis: 0,
-          },
-          text: "1",
-        },
-      ],
-    },
-  ],
- */
+
   responsive: {
     rules: [
       {
@@ -230,23 +209,19 @@ const chartOptions = reactive({
       contextButton: {
         menuItems: [
           {
-            text: "Ladda ner som PNG",
-            onclick: function () {
-              this.update({
-                title: { text: "Riksdagsdebatter.se - Ordtrender" },
-              });
-              this.exportChartLocal({ type: "image/png" });
-              downloadMetadata();
+            text: "Ladda ner som PNG (zip)",
+            onclick: async function () {
+              const blob = await svgToPngBlob(getTitledSvg(this));
+              await downloadZip(blob, "word-trends.png");
             },
           },
           {
-            text: "Ladda ner som SVG",
-            onclick: function () {
-              this.update({
-                title: { text: "Riksdagsdebatter.se - Ordtrender" },
+            text: "Ladda ner som SVG (zip)",
+            onclick: async function () {
+              const blob = new Blob([getTitledSvg(this)], {
+                type: "image/svg+xml",
               });
-              this.exportChartLocal({ type: "image/svg+xml" });
-              downloadMetadata();
+              await downloadZip(blob, "word-trends.svg");
             },
           },
           {
@@ -261,25 +236,48 @@ const chartOptions = reactive({
   },
 });
 
-function downloadMetadata() {
-  const textContent = generateTextFileContent();
-  const blob = new Blob([textContent], { type: "text/plain" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "metadata.txt";
-  link.click();
+function getTitledSvg(chart) {
+  return chart.getSVG({
+    title: { text: "Riksdagsdebatter.se - Ordtrender" },
+    chart: { width: 1080 },
+  });
 }
 
-function generateTextFileContent() {
-  const selectedMetaData = metaStore.selectedMetadataToText("wordTrends");
-  return selectedMetaData;
+function svgToPngBlob(svg) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error("PNG export failed"))),
+        "image/png",
+      );
+    };
+    img.onerror = reject;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+
+async function downloadZip(imageBlob, imageName) {
+  const zip = new JSZip();
+  zip.file(imageName, imageBlob);
+  zip.file("metadata.txt", metaStore.selectedMetadataToText("wordTrends"));
+  const zipBlob = await zip.generateAsync({ type: "blob" });
+  const url = URL.createObjectURL(zipBlob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "word-trends.zip";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 const dataLoaded = ref(false);
-const wordTrends = wtStore.wordTrends;
 
 watchEffect(() => {
-  if (wordTrends && wordTrends.length > 0) {
+  if (wtStore.wordTrends && wtStore.wordTrends.length > 0) {
     prepareDataForLineChart();
   }
 });
@@ -292,10 +290,10 @@ function addDataPointsForMissingYears(categories) {
   const maxCategory = Math.max(...categories);
   const categoryRange = Array.from(
     { length: maxCategory - minCategory + 1 },
-    (_, i) => minCategory + i
+    (_, i) => minCategory + i,
   );
   const missingYears = categoryRange.filter(
-    (year) => !categories.includes(year)
+    (year) => !categories.includes(year),
   );
 
   missingYears.forEach((year) => {
@@ -304,24 +302,27 @@ function addDataPointsForMissingYears(categories) {
       count: {},
     };
 
-    Object.keys(wordTrends[0].count).forEach((key) => {
+    Object.keys(wtStore.wordTrends[0].count).forEach((key) => {
       newEntry.count[key] = 0;
     });
-    wordTrends.push(newEntry);
+    wtStore.wordTrends.push(newEntry);
   });
-  wordTrends.sort((a, b) => parseInt(a.year) - parseInt(b.year));
+  wtStore.wordTrends.sort((a, b) => parseInt(a.year) - parseInt(b.year));
 }
 
 function prepareDataForLineChart() {
-  categories = wordTrends.map((entry) => parseInt(entry.year));
+  categories = wtStore.wordTrends.map((entry) => parseInt(entry.year));
 
   addDataPointsForMissingYears(categories);
 
-  const seriesData = Object.keys(wordTrends[0].count)
+  const seriesData = Object.keys(wtStore.wordTrends[0].count)
     .map((word) => ({
       name: word,
-      total: wordTrends.reduce((sum, entry) => sum + entry.count[word], 0),
-      data: wordTrends.map((entry) => entry.count[word]),
+      total: wtStore.wordTrends.reduce(
+        (sum, entry) => sum + entry.count[word],
+        0,
+      ),
+      data: wtStore.wordTrends.map((entry) => entry.count[word]),
     }))
     .sort((a, b) => a.name.localeCompare(b.name)); // Sort alphabetically
 
@@ -371,7 +372,7 @@ function renderChart(container, categories, seriesData) {
 
             if (clickedSeries.name === "Totalt") {
               const allOtherSeriesVisible = series.some(
-                (s) => s !== clickedSeries && s.visible
+                (s) => s !== clickedSeries && s.visible,
               );
 
               series.forEach((s) => {
@@ -391,40 +392,13 @@ function renderChart(container, categories, seriesData) {
     legend: {
       ...chartOptions.legend,
       labelFormatter: function () {
-        // Use `this` to access the series data
-        return `${this.name} (${this.userOptions.total || 0})`;
+        const total = this.userOptions.total || 0;
+        const formattedTotal = parseFloat(total.toFixed(7));
+        return `${this.name} (${formattedTotal})`;
       },
     },
   });
 }
-
-/* function addAnnotations() {
-  const chart = Highcharts.charts[Highcharts.charts.length - 1]; // Get the last created chart
-
-  const annotationYears = [1990, 2004, 2014, 2020];
-
-  annotationYears.forEach((year) => {
-    const index = categories.indexOf(year);
-    if (index !== -1) {
-      chart.addAnnotation({
-        draggable: false,
-        labelOptions: {
-          backgroundColor: "rgba(255, 0, 255, 0.5)",
-          verticalAlign: "top",
-          y: -1000,
-          x: 0,
-        },
-        labels: [
-          {
-            point: {
-              xAxis: 0,
-              yAxis: 0,
-              x: index,
-        ],
-      });
-    }
-  });
-} */
 </script>
 
 <style scoped></style>

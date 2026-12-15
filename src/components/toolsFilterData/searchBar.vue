@@ -1,5 +1,6 @@
 <template>
   <q-input
+    data-test="search-bar"
     v-model="searchText"
     rounded
     outlined
@@ -18,18 +19,19 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, watch, onBeforeUnmount } from "vue";
 import { kwicDataStore } from "src/stores/kwicDataStore";
 import { metaDataStore } from "src/stores/metaDataStore";
 import { nGramDataStore } from "src/stores/nGramDataStore";
 import { useRoute } from "vue-router";
-import { useGtag } from "vue-gtag-next";
+import { useGtagEvent } from "src/composables/useGtagEvent";
 
 const kwicStore = kwicDataStore();
 const metaStore = metaDataStore();
 const nGramStore = nGramDataStore();
 const route = useRoute();
-const { event } = useGtag();
+
+const { gtagEvent } = useGtagEvent();
 
 const searchText = computed({
   get() {
@@ -51,7 +53,7 @@ const handleEnter = () => {
     if (route.path === "/tools/kwic") {
       metaStore.saveKwicFilterData(searchText.value);
       metaStore.setSubmitKwicEvent();
-      event("kwic_search", {
+      gtagEvent("kwic_search", {
         event_category: "search",
         event_label: "KWIC-SÖK",
         value: 1,
@@ -62,6 +64,74 @@ const handleEnter = () => {
     }
   }
 };
+
+let estimateDebounceTimer = null;
+
+watch(
+  () => (route.path === "/tools/kwic" ? kwicStore.searchText : null),
+  (newWord) => {
+    if (route.path !== "/tools/kwic") return;
+    clearTimeout(estimateDebounceTimer);
+    kwicStore.estimatedHits = null;
+    kwicStore.inVocabulary = null;
+    if (!newWord || !newWord.trim()) {
+      return;
+    }
+    estimateDebounceTimer = setTimeout(() => {
+      if (route.path === "/tools/kwic") {
+        kwicStore.fetchEstimate(newWord);
+      }
+    }, 400);
+  },
+);
+
+watch(
+  () => (route.path === "/tools/ngram" ? nGramStore.searchText : null),
+  (newWord) => {
+    if (route.path !== "/tools/ngram") return;
+    clearTimeout(estimateDebounceTimer);
+    nGramStore.clearEstimate();
+    if (!nGramStore.canEstimateSearch(newWord)) {
+      return;
+    }
+    estimateDebounceTimer = setTimeout(() => {
+      if (route.path === "/tools/ngram") {
+        nGramStore.fetchEstimate(newWord);
+      }
+    }, 400);
+  },
+);
+
+watch(
+  () => metaStore.getSelectedFilters(),
+  () => {
+    if (route.path === "/tools/kwic") {
+      const word = kwicStore.searchText;
+      if (!word || !word.trim()) return;
+      clearTimeout(estimateDebounceTimer);
+      estimateDebounceTimer = setTimeout(() => {
+        if (route.path === "/tools/kwic") {
+          kwicStore.fetchEstimate(word);
+        }
+      }, 400);
+    } else if (route.path === "/tools/ngram") {
+      const word = nGramStore.searchText;
+      clearTimeout(estimateDebounceTimer);
+      nGramStore.clearEstimate();
+      if (!nGramStore.canEstimateSearch(word)) return;
+      estimateDebounceTimer = setTimeout(() => {
+        if (route.path === "/tools/ngram") {
+          nGramStore.fetchEstimate(word);
+        }
+      }, 400);
+    }
+  },
+  { deep: true },
+);
+
+onBeforeUnmount(() => {
+  clearTimeout(estimateDebounceTimer);
+});
 </script>
 
 <style scoped></style>

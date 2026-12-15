@@ -9,6 +9,7 @@ export default {
     humlab: "https://umu.se/humlab",
     huminfra: "https://www.huminfra.se/",
     swedebGithub: "https://github.com/humlab-swedeb",
+    dhnb: "https://journals.uio.no/dhnbpub/article/view/13135",
   },
 
   dataVersion: "Data-version:",
@@ -28,9 +29,11 @@ export default {
   läsa och ladda ner anföranden av svenska riksdagsledamöter och andra som talat i riksdagen
   sedan 1867. Gränssnittet är utvecklat inom projektet ”Svenska riksdagsdebatter” med
   finansiering av Umeå universitet och `,
-  indexPageIntroText2: `vid samma universitet. Det dataset med
+  indexPageIntroText2: `vid samma universitet samt `,
+  indexPageIntroText25: `. Det dataset med
   annoterade anföranden som Riksdagsdebatter.se bygger på hämtas från
   forskningsinfrastrukturprojektet`,
+  indexPageIntroText3: `, finansierat av Riksbankens Jubileumsfond. Om ni använder Riksdagsdebatter.se i forskning eller annan verkamhet är det välkommet att referera till publikationen`,
 
   wordTrendsTitle: "Ordtrender",
   wordTrendsText:
@@ -97,18 +100,13 @@ export default {
   ngramWidth: "Bredd",
   ngramSizePlaceLabel:
     "Välj storlek på N-gram och var sökordet ska vara placerat:",
-  tooltipNgramSize:
-    "För närvarande räknas även skiljetecken som ord, till exempel . , : –",
 
   searchInput: "Sök på ett ord eller en fras",
   searchAdd: "Lägg till ord och klicka på +",
   searchClear: "Ta bort alla ord",
   searchAddedWords: "Valda ord:",
-  searchDropdownOfHits1:
-    "Här visas de 5 vanligaste orden relaterade till söktermen med",
-  searchDropdownOfHits2: "*",
-  searchDropdownOfHits3: "Det finns ytterligare",
-  searchDropdownOfHits4: "ord att lägga till för att förfina sökningen.",
+  searchDropdownOfHitsInfo:
+    "Här visas de 5 vanligaste orden relaterade till söktermen med {asterisk} Det finns ytterligare {count} ord att lägga till för att förfina sökningen.",
 
   normalizeResultTooltip:
     "Antalet träffar på sökordet delas med det totala antalet ord per år",
@@ -120,29 +118,38 @@ export default {
 
   nrOfWordsIntro:
     "Välj hur många ord som ska visas till vänster och höger om sökorden:",
-  tooltipKWIC:
+  tooltipDelimiterCountedAsTokenKWIC:
     "För närvarande räknas även skiljetecken som ord, till exempel . , : –",
   nrOfWordsSearch: "Sökord",
   nrOfWordsLeft: "Vänster",
   nrOfWordsRight: "Höger",
-
+  nrCutOffKWIC: "Max antal träffar att visa/ladda ner",
+  allHits: "Alla träffar",
+  estimateNotInVocabulary: "Ordet hittades inte i vokabulären",
+  estimateHitsInfo: "Cirka {hits} uppskattade träffar.",
+  kwicEstimateHitsWarning:
+    "Cirka {hits} uppskattade träffar - sökningen kan ta en stund.",
+  ngramEstimateHighWarning: "generering av n-grams kan ta en stund.",
+  ngramCountApproximate: "preliminär",
   speechesNoTools: "Filtrera ovan med hjälp av 'Filtrera på metadata'",
 
+
+  ngramsEstimateHitsWarning:
+    "Ordet förekommer ungefär {hits} gånger - generering av n-grams kan ta en stund.",
   // Introduction to tool
 
   // WORDTRENDS PAGE & COMPONENTS ----------------------------------------
   wordTrendsIntroTitle:
     "Ordtrender — Sök på ett eller flera ord för att se hur de har använts över tid.",
   wordTrendsIntro: `
-  För att söka på flera ord, separera dem med kommatecken, till exempel:
-  <code>frihet, jämlikhet</code>. Sök med <code>*</code> för att få fler ordvarianter, till exempel:
-  <code>frihet*</code>. Under <b>"Filtrera på metadata"</b> kan du avgränsa
-  anförandena till bland annat vissa partier, talare eller år.`,
+  För att söka på flera ord, separera dem med kommatecken, till exempel: {searchExample5}. Sök med {searchExample3} för att få fler ordvarianter, till exempel:
+{searchExample4}. Under {filterText} kan du avgränsa
+  anförandena till bland annat vissa partier, talare eller år. Observera att sökningar som har en hög träffrekvens kan ta längre tid.`,
 
-  wordtrendsResult1: "Här visas resultatet i en",
-  wordtrendsResult2: "för de ord och metadata som valts.",
-  wordtrendsResult3: "Här visas alla",
-  wordtrendsResult4: "i en tabell kopplat till de ord och metadata som valts.",
+  wordtrendsResultInfo:
+    "Här visas resultatet i en {resultType} för de ord och metadata som valts.",
+  wordtrendsResultSpeechInfo:
+    "Här visas alla {resultType} i en tabell kopplat till de ord och metadata som valts.",
   wordtrendsResultLine: "trendlinje",
   wordtrendsResultTable: "tabell",
   wordtrendsResultSpeech: "anföranden",
@@ -150,11 +157,19 @@ export default {
   // KWIC PAGE & COMPONENTS ------------------------------------------------
   kwicIntroTitle:
     "Key Words in Context — Sök på ett ord eller en fras och se hur de har använts i olika sammanhang.",
-  kwicIntro: `Med verktyget <strong>Key Words in Context</strong>&nbsp;kan du söka på ord och fraser,
-  till exempel <code>jämlikhet</code> eller <code>jämlikhet för</code>, och se kontexten till vänster och
-  höger om sökningen. För att få fler träffar kan&nbsp;<code>*</code> användas,
-  till exempel <code>frihet*</code>. Under <b>"Filtrera på metadata"</b> kan du avgränsa
-  anförandena till bland annat vissa partier, talare eller år.`,
+  kwicIntro: `Med verktyget {kwicTitleText} kan du söka på ord och fraser,
+  till exempel {searchExample1} eller {searchExample2}, och se kontexten till vänster och
+  höger om sökningen. För att få fler träffar kan {kwicExample3} användas,
+  till exempel {searchExample4}. Notera att även skiljetecken (till exempel . , – ”) också räknas som ord när du väljer storleken på ordfönstret. Under {filterText} kan du avgränsa
+  anförandena till bland annat vissa partier, talare eller år. Observera att sökningar som har en hög träffrekvens kan ta längre tid.`,
+  kwicTitle: `Key Words in Context`, //<strong>
+  filterOnMetadata: "Filtrera på metadata", // <b>
+  searchExample1: `jämlikhet`, // <code>
+  searchExample2: `jämlikhet för`, // <code>
+  searchExample3: `*`, // <code>
+  searchExample4: `frihet*`, // <code>
+  searchExample5: `frihet,jämlikhet`, //code
+
 
   speechesIntro: `Sök på hela anföranden.&nbsp;Under Filtrera sökresultat kan du avgränsa anförandena
   till vissa partier, talare eller år.`,
@@ -162,20 +177,78 @@ export default {
   ngramIntroTitle:
     "N-grams — Sök på ett ord eller en fras och se hur de har använts i olika sammanhang.",
   ngramIntro: `
-  Med verktyget <strong>N-gram</strong> kan du söka på ord och fraser, till exempel
-  <code>jämlikhet</code> eller <code>jämlikhet för</code>, och få fram en lista med mest
+  Med verktyget {ngramTitle} kan du söka på ord och fraser, till exempel
+  {searchExample1} eller {searchExample2}, och få fram en lista med mest
   förekommande N-grams (beroende på dess storlek) före och/eller efter sökordet eller sökfrasen.
-   Här måste du söka på exakta ord fraser (<code>*</code> kan inte användas).
-  Under <b>”Filtrera på metadata”</b> kan du avgränsa anförandena till bland
-  annat vissa partier, talare eller år.`,
+   Här måste du söka på exakta ord eller fraser ({searchExample3} kan inte användas). Träffar ges på N-gram
+   med minst två förekomster i anförandena. Notera att även skiljetecken (till exempel . , – ”) också räknas som ord när du väljer storleken på N-gram.
+  Under {filterText} kan du avgränsa anförandena till bland
+  annat vissa partier, talare eller år. Observera att sökningar som har en hög träffrekvens kan ta längre tid.`,
+  ngramTitle: `N-ngram`, // strong
 
-  searchResult1: "Sökningen resulterade i ",
+  searchResultHits: "Sökningen resulterade i {count} träffar.",
+  searchResultUniqueHits: "Sökningen resulterade i {count} unika träffar.",
 
-  searchResult2: "träffar.",
+  download: "Ladda ner",
+  downloadAll: "Ladda ner alla",
+
+  downloadSpeech: "Ladda ner anföranden",
+  downloadWordtrends: "Ladda ner ordtrender",
+  downloadNgram: "Ladda ner N-gram",
   downloadKWIC: "Ladda ner KWIC",
+
   downloadCSV: "Ladda ner CSV",
+  downloadJSON: "Ladda ner JSON",
+  // downloadSpeechCsvArchive: "Ladda ner CSV-arkiv (.zip)",
+  // downloadSpeechJsonArchive: "Ladda ner JSON-arkiv (.zip)",
   downloadExcel: "Ladda ner Excel",
-  downloadSpeech: "Tal",
+
+  downloadSpeechTextArchive: "Ladda ner tal (.zip)",
+  downloadSpeechJsonlGzArchive: "Ladda ner tal (.jsonl.gz)",
+  downloadSpeechCsvGzArchive: "Ladda ner tal (.csv.gz)",
+
+  downloadKwicJsonlGz: "Ladda ner KWIC (.jsonl.gz)",
+  downloadKwicCsvGz: "Ladda ner KWIC (.csv.gz)",
+  downloadKwicExcel: "Ladda ner KWIC (.xlsx)",
+
+  // downloadNGramJsonlGz: "Ladda ner N-gram (.jsonl.gz)",
+  downloadNGramCsvGz: "Ladda ner N-gram (.csv.gz)",
+  downloadNGramExcel: "Ladda ner N-gram (.xlsx)",
+
+  // downloadWordTrendsJsonlGz: "Ladda ner ordtrender (.jsonl.gz)",
+  downloadWordTrendsCsvGz: "Ladda ner träfflistan som .csv",
+  downloadWordTrendsExcel: "Ladda ner träfflistan som .xlsx",
+
+  downloadFeedback: {
+    preparing: "Förbereder nedladdning...",
+    archiveBuilding: "Arkivet byggs…",
+    archiveBuildingHint:
+      "Behåll denna ruta öppen om du vill vänta, eller kopiera länken och stäng för att hämta senare.",
+    archiveLinkCopiedClose:
+      "Länk kopierad — stäng för att hämta senare inom 24 timmar, eller vänta här.",
+    archiveAborted:
+      "Länken är sparad — öppna den för att hämta arkivet när det är klart.",
+    success: "Nedladdningen har startat.",
+    error: "Kunde inte starta nedladdningen.",
+    archiveGenerationFailed: "Arkivgenerering misslyckades.",
+    archiveGenerationTimeout: "Tidsgränsen för arkivgenerering uppnåddes.",
+  },
+  downloadRetrievalPage: {
+    pending: "Förbereder ditt arkiv…",
+    pendingHint:
+      "Sidan uppdateras automatiskt. Du kan bokmärka länken och återkomma senare.",
+    readyTitle: "Ditt arkiv är klart",
+    readyDescription: "Klicka på knappen nedan för att ladda ned ditt arkiv.",
+    expiresAt: "Tillgängligt till:",
+    downloadButton: "Ladda ned arkiv",
+    failed: "Arkivgenerering misslyckades",
+    expiredTitle: "Länken har gått ut",
+    expired:
+      "Den här arkivlänken har gått ut eller är inte längre tillgänglig. Gör en ny sökning för att generera ett nytt arkiv.",
+    backToSearch: "Tillbaka till sökning",
+    copyLink: "Kopiera hämtningslänk",
+    linkCopied: "Länk kopierad!",
+  },
 
   kwicLable: {
     left_word: "Vänster",
@@ -193,41 +266,42 @@ export default {
   // SPEECHES PAGE & COMPONENTS ------------------------------------------
   speechesIntroTitle:
     "Anföranden — Sök på och filtrera fram riksdagsanföranden.",
-  speechesIntro: `Sök på hela anföranden.&nbsp;Under <b>"Filtrera på metadata"</b> kan du
-  avgränsa anförandena till bland annat vissa partier, talare eller år.`,
+  speechesIntro: `Sök på hela anföranden. Under {filterText} kan du
+  avgränsa anförandena till bland annat vissa partier, talare eller år. Observera att sökningar som har en hög träffrekvens kan ta längre tid.`,
 
   // PDF PAGE ------------------------------------------------
-  pageNrInfoText: "OBS, det kan vara nödvändigt att bläddra ett par sidor för att komma till rätt anförande",
+  pageNrInfoText:
+    "OBS, det kan vara nödvändigt att bläddra ett par sidor för att komma till rätt anförande",
   nextPage: "Nästa sida",
   previousPage: "Föregående sida",
   zoomIn: "Zooma in",
   zoomOut: "Zooma ut",
   closeSpeech: "Stäng anförande",
-  riksdagenLinkText: "För mer information om riksdagsprotokollet och andra relaterade dokument, se",
+  riksdagenLinkText:
+    "För mer information om riksdagsprotokollet och andra relaterade dokument, se",
   riksdagenLink: "https://www.riksdagen.se",
 
   // ABOUT PAGE ------------------------------------------------
   aboutPageTitle: "Om Riksdagsdebatter.se",
   aboutPageIntroText: `Riksdagsdebatter.se är skapad för att göra det lättare att utforska,
   läsa och ladda ner anföranden av svenska riksdagsledamöter och andra som talat i
-  riksdagen sedan 1867. Gränssnittet är utvecklat inom projektet ”Svenska riksdagsdebatter” med finansiering av Umeå universitet och Swerik. GitHub används som utvecklingsplattform för Riksdagsdebatter.se och du finner den öppna källkoden`,
+  riksdagen sedan 1867. Gränssnittet är utvecklat inom projektet ”Svenska riksdagsdebatter” med finansiering av Umeå
+  universitet och  `,
+  aboutPageIntroText1:`. GitHub används som utvecklingsplattform för Riksdagsdebatter.se och du finner den öppna källkoden`,
+  aboutPageIntroText2: ` Om ni använder Riksdagsdebatter.se i forskning eller annan verkamhet är det välkommet att referera till publikationen`,
 
   aboutFinance:
     "Riksdagsdebatter.se primära finansiärer är Umeå universitet, Humlab samt",
   financiers: {
+
     0: {
-      alt: "Umeå universitet logo",
-      src: "/public/images/umu-logo-left-SE.png",
-      style: "width: 200px",
-    },
-    1: {
       alt: "Humlab logo",
-      src: "/public/images/humlab_logo_left_se.png",
+      src: "/images/humlab_logo_left_se.png",
       style: "width: 250px",
     },
-    2: {
+    1: {
       alt: "Huminfra logo",
-      src: "/public/images/HumInfra_3_b.png",
+      src: "/images/HumInfra_3_b.png",
       style: "width: 150px",
     },
   },
@@ -330,7 +404,7 @@ export default {
     1: {
       q: "Var kommer listan med partier ifrån?",
       a: `Listan med partier som används bygger på främst Sten Carlssons partiförteckning i
-      biografbandserien <i>Tvåkammarriksdagen 1867–1970: Ledamöter och valkretsar (1988).</i>
+      biografbandserien <i>Tvåkammarriksdagen 1867–1970: Ledamöter och valkretsar</i> (1988).
       Bilden nedan är hämtad från Carlssons kapitel i biografiböckerna.
       Den visar utvecklingen av partibildningar, partisplittringar och partisammanslagningar
       under hela tvåkammartiden, från 1867 till 1970. Information om senare partier som har
@@ -388,11 +462,7 @@ export default {
       a: `Partinamnen som används i Riksdagsdebatter.se bygger på de namn som anges
       i biografibanden <i>Tvåkammarriksdagen 1867–1970: Ledamöter och valkretsar (1988)</i>
       samt information från riksdagens register. Många av partiförkortningarna är
-      däremot konstruerade av teamet bakom Riksdagsdebatter.se.`,
-      a: `Partinamnen som används i Riksdagsdebatter.se bygger på de namn som anges
-      i biografibanden <i>Tvåkammarriksdagen 1867–1970: Ledamöter och valkretsar (1988)</i>
-      samt information från riksdagens register. Många av partiförkortningarna är
-      däremot konstruerade av teamet bakom Riksdagsdebatter.se.
+      däremot konstruerade av teamet bakom Riksdagsdebatter.se. AK står för andra kammaren och FK står för första kammaren..
 </br></br>
       <ul style="list-style-type: none; padding: 0; margin: 0;">
         <li><b>AK-bd</b>: AK:s bondeska diskussionsklubben (1897–1899)</li>
@@ -462,7 +532,9 @@ export default {
       från 1867 och framåt via Wikidata. Det gör att alla är välkomna att bidra med
       att lägga till information om ledamöterna. Den information som används i
       Riksdagsdebatter.se är dock begränsad till bland annat parti, levnadsår och kön.
-      SWERIK har en katalog med alla svenska riksdagsledamöter. `,
+      SWERIK har en katalog med alla svenska riksdagsledamöter. 
+      SWERIK-projektet har också skapat ett kontrollsystem som förhindrar att systematiskt felaktiga tillägg i 
+      Wikidata införlivas i nya versioner av databasen.`,
       links: {
         0: {
           link: "https://swerik-project.github.io/",
@@ -556,7 +628,7 @@ export default {
     },
     9: {
       q: "Hur mycket data och material bygger Riksdagsdebatter.se på?",
-      a: `Alla anföranden och information om riksdagsledamöter som avänds i Riksdagdebatter.se
+      a: `Alla anföranden och information om riksdagsledamöter som används i Riksdagsdebatter.se
       kommer ursprungligen från de svenska riksdagsprotokollen och andra källor som riksdagen
       har varit med och producerat. Med hjälp av automatiska maskininlärningsmodeller och manuellt
       kontrollarbete har alla protokoll har processats av SWERIK-projektet för att identifiera
@@ -564,12 +636,12 @@ export default {
 </br></br>
       På grund av det stora materialet är det svårt för modellerna att uppnå 100 % träffsäkerhet,
       till exempel vad gäller att identifiera alla anföranden och koppla dessa till rätt ledamot.
-      Den statistiskt uppskattade träffsäkerheten för att koppla samman anföranden med rätt ledamot
-      är över 90 % efter 1900 (och ofta över 95 % efter 1920). Du kan följa kvalitén i den senaste
+      Den statistiskt uppskattade träffsäkerheten för att koppla samman anföranden med rätt ledamot är 
+      ofta över 95 % under hela perioden. Du kan följa kvalitén i den senaste
       versionen på SWERIKs GitHub-sida.
 </br></br>
       Generell information om den anförande-data som SWERIK har förfinat finns i konferenspapret
-      "The Swedish Parliament Corpus 1867–2022" som publicerades på LREC-Coling 2024 2024.
+      "The Swedish Parliament Corpus 1867–2022" som publicerades på LREC-Coling 2024.
       I stora drag bygger Riksdagsdebatter.se på följande dataset (sedan 1867):
       <ul>
         <li>ca 18,000 riksdagsprotokoll</li>
@@ -596,10 +668,12 @@ export default {
       },
     },
     10: {
-      q: "Var är det en pik/dipp runt 1975 när jag söker i ordtrenderverktyget?",
-      a: `Riskdagen ändrade från hela kalenderår till riksdagsår (cirka september till juni) 1975/1976. 
+      q: "Varför är det en pik/dipp runt 1975 när jag söker i ordtrenderverktyget?",
+
+      a: `Riksdagen ändrade från hela kalenderår till riksdagsår (cirka september till juni) 1975/1976.
+
       Det påverkade även vilka år som angavs i riksdagsprotokollens namn (t ex från 1972 till 1978/79).
-      Detta skifte påverkar i nuläget även hur ordfrekvenserna presenteras i riksdagsdebatter.se.`,
+      Detta skifte påverkar i nuläget även hur ordfrekvenserna presenteras i Riksdagsdebatter.se.`,
     },
   },
 
@@ -607,11 +681,6 @@ export default {
   searchWordLabel: "Sökord:",
   wikidata: "Wikidata",
   openSource: "Öppna källa",
-  download: "Ladda ner",
-  downloadAll: "Ladda ner alla",
-  downloadSpeech: "Ladda ner anföranden",
-  downloadWordtrends: "Ladda ner ordtrender",
-  downloadNgram: "Ladda ner N-gram",
 
   //Download metadata ------------------------------------------------
   downLoadInfo: {
@@ -620,8 +689,7 @@ export default {
       "SWERIK-records: https://github.com/swerik-project/riksdagen-records",
     swerik_persons:
       "SWERIK-persons: https://github.com/swerik-project/riksdagen-persons",
-    swedeb_ref:
-      "Nedladdat från: https://riksdagsdebatter.se.se/public/index.html#/",
+    swedeb_ref: "Nedladdat från: https://riksdagsdebatter.se/",
   },
 
   //ACCessibility ------------------------------------------------
@@ -638,12 +706,20 @@ export default {
     noResults: "Inga resultat för sökningen.",
     noResultsTip:
       "Försök igen med ett annat sökord, eller andra filtreringsalternativ.",
+    tooManyRequests: "För många sökningar just nu. Vänligen försök igen senare.",
+    ticketExpired: "Resultaten har gått ut. Vänligen gör en ny sökning.",
+    queryTicketTimeout: "Sökningen tog för lång tid. Vänligen försök igen.",
+    kwicQueryFailed: "KWIC-sökningen misslyckades.",
+    innerQueryFailed: "N-gram talen kunde inte hämtas",
+    ngramTicketTimeout:
+      "N-gram-sökningen tog för lång tid. Vänligen försök igen.",
+    ngramQueryFailed: "N-gram-sökningen misslyckades.",
 
     errorMessage404: "Hoppsan, här fanns inget!",
     errorMessageButton: "Tillbaka till startsidan",
     metadataMissing: "metadata saknas",
     speakerMissing: "talardata saknas",
-    genderMissing: "köndata saknas",
+    genderMissing: "data om kön saknas",
     partyMissing: "partidata saknas",
   },
 
@@ -653,4 +729,6 @@ export default {
   reportText:
     "För att lämna feedback eller rapportera fel (t ex om segmenteringen av anföranden eller om metadatan kopplade till ledamöter), vänligen kopiera metadatan nedan om detta specifika anförande och gå sedan vidare till SWERIK:s GitHub-sida för att skapa ett diskussionsärende. Klistra där in metadatan och förklara vad som är fel och eventuella ändringsförslag.",
   githubLink: "Gå vidare till SWERIK:s GitHub-sida",
+  kwicShardProgress: "{complete} av {total} delar inladdade",
+  ngramShardProgress: "{complete} av {total} delar inladdade",
 };
