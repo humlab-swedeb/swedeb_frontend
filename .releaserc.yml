@@ -71,9 +71,12 @@ plugins:
         [![semantic versioning](https://img.shields.io/badge/semantic%20versioning-2.0.0-green.svg)](https://semver.org)
         > All notable changes to this project will be documented in this file
 
-  # This runs scripts to build the application and create release assets.
-  - - "@semantic-release/exec"
-    - prepareCmd: ".github/scripts/build-assets.sh ${nextRelease.version} production"
+  # Creates the GitHub Release with notes. It carries no tarball: the standalone API build builds
+  # the SPA from the tag.
+  - - "@semantic-release/github"
+    - addReleases: bottom
+      successComment: false
+      failTitle: false
 
   - - "@semantic-release/git"
     - assets:

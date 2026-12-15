@@ -41,7 +41,7 @@ This project is a modern single-page application (SPA) built with a focus on ric
 
 ### Prerequisites
 
-- **A current Node.js 22.x release (at least 22.14) and pnpm 10.12.1.** This matches the Node line and pnpm version used by the API's [standalone frontend builder](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docker/standalone/Dockerfile). The [release workflow](docs/CI-CD.md#release-workflow) still pins older versions; don't use those pins for local setup.
+- **A current Node.js 22.x release (at least 22.14) and pnpm 10.12.1.** This matches the Node line and pnpm version used by the API's [standalone frontend builder](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docker/standalone/Dockerfile).
 - **Swedeb API** reachable on `http://localhost:8000` for the default dev setup. See the [API's local debug modes](https://github.com/humlab-swedeb/swedeb-api/blob/staging/docs/DEVELOPMENT.md#local-debug-modes) for running the backend with a separate frontend dev server or serving a locally built SPA from the API.
 
 ### Local Development Setup
