@@ -50,18 +50,18 @@
         <div class="text-caption q-mt-sm">
           {{ $t("dataVersion") }}
           <a
-            :href="$t('links.swerik_version')"
+            :href="store.dataVersionTexts().recordsUrl"
             target="_blank"
             class="link-deco text-accent text-bold"
           >
-            {{ $t("dataVersionLinkText") }} </a
+            {{ store.dataVersionTexts().records }} </a
           >&nbsp;,
           <a
-            :href="$t('links.swerik_persons')"
+            :href="store.dataVersionTexts().personsUrl"
             target="_blank"
             class="link-deco text-accent text-bold"
           >
-            {{ $t("personVersionText") }}
+            {{ store.dataVersionTexts().persons }}
           </a>
         </div>
       </q-list>
