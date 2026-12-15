@@ -1,14 +1,13 @@
-# main: runs semantic-release, which commits the version bump and CHANGELOG.md, tags the commit
-# v<version> and creates the GitHub release with notes. It builds and attaches no tarball: the
-# standalone API build builds the SPA from the tag (FRONTEND_TAG=v<version>).
-# staging: replaces the rolling frontend-staging pre-release and its tarball.
+# Runs semantic-release on pushes to main: it commits the version bump and CHANGELOG.md, tags the
+# commit v<version> and creates the GitHub release with notes. It builds no tarball and does not run
+# on staging: the frontend is baked into the API image on the deploy server, which builds the SPA
+# from the Git ref in FRONTEND_TAG (a branch or a v<version> tag).
 name: Release
 
 on:
   push:
     branches:
       - main
-      - staging
   workflow_dispatch:
 
 jobs:
@@ -50,35 +49,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm semantic-release
-
-      - name: Build staging assets
-        if: github.ref_name != 'main'
-        run: |
-          VERSION=$(pnpm pkg get version | tr -d '"')
-          echo "Building assets for ${{ github.ref_name }}, version: ${VERSION}"
-          ./.github/scripts/build-assets.sh "${VERSION}" "${{ github.ref_name }}"
-
-      - name: Create or update staging pre-release
-        if: github.ref_name != 'main'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          VERSION=$(pnpm pkg get version | tr -d '"')
-          RELEASE_TAG="frontend-${BRANCH}"
-          TARBALL="frontend-${BRANCH}.tar.gz"
-
-          # The tag is namespaced so it does not collide with the branch name in local git clones.
-          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            echo "Updating existing ${BRANCH} pre-release..."
-            gh release delete-asset "${RELEASE_TAG}" "${TARBALL}" --yes 2>/dev/null || true
-            gh release upload "${RELEASE_TAG}" "dist/${TARBALL}" --clobber
-          else
-            echo "Creating new ${BRANCH} pre-release..."
-            gh release create "${RELEASE_TAG}" \
-              "dist/${TARBALL}" \
-              --title "${BRANCH^} Build" \
-              --notes "Latest ${BRANCH} build (version ${VERSION})" \
-              --prerelease \
-              --target "${BRANCH}"
-          fi
