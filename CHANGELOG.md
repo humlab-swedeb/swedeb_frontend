@@ -4,6 +4,16 @@
 > All notable changes to this project will be documented in this file
 
 
+## [0.12.0](https://github.com/humlab-swedeb/swedeb_frontend/compare/v0.11.0...v0.12.0) (2026-12-15)
+
+### 🍕 Features
+
+* **metadata:** read data versions from the API ([7baf2b1](https://github.com/humlab-swedeb/swedeb_frontend/commit/7baf2b174a96143fdac5462741c879e9b2937ee2)), closes [#259](https://github.com/humlab-swedeb/swedeb_frontend/issues/259)
+
+### 🔁 Continuous Integration
+
+* **release:** run only on main and publish no tarball ([381d9de](https://github.com/humlab-swedeb/swedeb_frontend/commit/381d9de0c411c2ae44b8bd56d9b5101547d270fb))
+
 ## [0.11.0](https://github.com/humlab-swedeb/swedeb_frontend/compare/v0.10.2...v0.11.0) (2026-12-15)
 
 ### 🍕 Features
