@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { i18n } from "boot/i18n";
+import { metaDataStore } from "./metaDataStore";
 
 export const feedbackDataStore = defineStore("feedbackDataStore", {
   state: () => ({
@@ -18,8 +18,7 @@ export const feedbackDataStore = defineStore("feedbackDataStore", {
 
   actions: {
     getFeedbackVariables: (data) => {
-      const dataVersion = i18n.global.t("dataVersionLinkText");
-      const personsVersion = i18n.global.t("personVersionText");
+      const { records, persons } = metaDataStore().dataVersionTexts();
 
       const feedbackVariables = {
         Protokoll: data.protocol.substring(0, data.protocol.lastIndexOf(" ")),
@@ -27,7 +26,7 @@ export const feedbackDataStore = defineStore("feedbackDataStore", {
         Parti: data.party,
         År: data.year,
         Talare: data.speaker,
-        Data: `${dataVersion} ${personsVersion}`,
+        Data: `${records} ${persons}`,
       };
       return feedbackVariables;
     },
