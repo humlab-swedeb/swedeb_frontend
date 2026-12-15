@@ -13,8 +13,8 @@ export default {
   },
 
   dataVersion: "Data-version:",
-  dataVersionLinkText: "SWERIK-records 1.4.1",
-  personVersionText: "SWERIK-persons 1.1.3",
+  dataVersionLinkText: "SWERIK-records {version}",
+  personVersionText: "SWERIK-persons {version}",
   // MAIN LAYOUT ------------------------------------------------
   swedeb: "Riksdagsdebatter.se",
   home: "Hem",
@@ -684,11 +684,10 @@ export default {
 
   //Download metadata ------------------------------------------------
   downLoadInfo: {
-    corpus_version: "Data-version: SWERIK-records 1.4.1, SWERIK-persons 1.1.3",
-    swerik_ref:
-      "SWERIK-records: https://github.com/swerik-project/riksdagen-records",
-    swerik_persons:
-      "SWERIK-persons: https://github.com/swerik-project/riksdagen-persons",
+    corpus_version:
+      "Data-version: SWERIK-records {recordsVersion}, SWERIK-persons {personsVersion}",
+    swerik_ref: "SWERIK-records: {url}",
+    swerik_persons: "SWERIK-persons: {url}",
     swedeb_ref: "Nedladdat från: https://riksdagsdebatter.se/",
   },
 
