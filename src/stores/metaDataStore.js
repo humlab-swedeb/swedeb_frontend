@@ -7,6 +7,14 @@ export const metaDataStore = defineStore("metaDataStore", {
     data: null,
     mobilePopup: false,
 
+    // Filled from GET /metadata/version; empty until the request has finished.
+    dataVersion: {
+      corpus_version: "",
+      metadata_version: "",
+      records_repository_url: "",
+      persons_repository_url: "",
+    },
+
     options: {
       party: {},
       gender: {},
@@ -140,6 +148,38 @@ export const metaDataStore = defineStore("metaDataStore", {
       this.getGenderOptions();
       this.getSpeakersOptions();
       this.getChamberOptions();
+      this.getDataVersion();
+    },
+
+    async getDataVersion() {
+      try {
+        const response = await api.get("/metadata/version");
+        this.dataVersion = { ...this.dataVersion, ...response.data };
+      } catch (error) {
+        console.error(error);
+      }
+    },
+
+    dataVersionTexts() {
+      const v = this.dataVersion;
+      const t = i18n.global.t;
+      const recordsUrl = v.records_repository_url || t("links.swerik_version");
+      const personsUrl = v.persons_repository_url || t("links.swerik_persons");
+      return {
+        records: t("dataVersionLinkText", { version: v.corpus_version }).trim(),
+        persons: t("personVersionText", { version: v.metadata_version }).trim(),
+        recordsUrl,
+        personsUrl,
+        downloadHeader: [
+          t("downLoadInfo.corpus_version", {
+            recordsVersion: v.corpus_version,
+            personsVersion: v.metadata_version,
+          }),
+          t("downLoadInfo.swerik_ref", { url: recordsUrl }),
+          t("downLoadInfo.swerik_persons", { url: personsUrl }),
+          t("downLoadInfo.swedeb_ref"),
+        ].join("\n"),
+      };
     },
 
     addParamArray(current_key, api_key, query_params) {
@@ -286,12 +326,7 @@ export const metaDataStore = defineStore("metaDataStore", {
       const selected_terms = this.getSearchTermsAsString(
         selected_metadata.search,
       );
-      const corpus_version = i18n.global.t("downLoadInfo.corpus_version");
-      const swerik_ref = i18n.global.t("downLoadInfo.swerik_ref");
-      const swerik_persons = i18n.global.t("downLoadInfo.swerik_persons");
-      const swedeb_ref = i18n.global.t("downLoadInfo.swedeb_ref");
-
-      return `${selected_speakers}\n${selected_parties}\n${selected_genders}\n${selected_chambers}\n${year_string}\n${selected_terms}\n${corpus_version}\n${swerik_ref}\n${swerik_persons}\n${swedeb_ref}`;
+      return `${selected_speakers}\n${selected_parties}\n${selected_genders}\n${selected_chambers}\n${year_string}\n${selected_terms}\n${this.dataVersionTexts().downloadHeader}`;
     },
 
     getSelectedFilters() {

@@ -142,14 +142,11 @@ export const downloadDataStore = defineStore("downloadData", {
       const year = `År: ${currentProps.year}`;
       const gender = `Kön: ${currentProps.gender}`;
 
-      const corpus_version = i18n.global.t("downLoadInfo.corpus_version");
-      const swerik_ref = i18n.global.t("downLoadInfo.swerik_ref");
-      const swerik_persons = i18n.global.t("downLoadInfo.swerik_persons");
-      const swedeb_ref = i18n.global.t("downLoadInfo.swedeb_ref");
+      const header = metaDataStore().dataVersionTexts().downloadHeader;
 
       //speaker, party, gender,
 
-      return `${speaker}\n${party}\n${gender}\n${year}\n${id}\n${hit}\n${corpus_version}\n${swerik_ref}\n${swerik_persons}\n${swedeb_ref}\n\n`;
+      return `${speaker}\n${party}\n${gender}\n${year}\n${id}\n${hit}\n${header}\n\n`;
     },
 
     formatFileName(currentProps) {
